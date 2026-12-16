@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mini AQW Online v6 - Top-Down Chibi Pixel MMORPG</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Kanit:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: 'Kanit', sans-serif; }
+  body {
+    background: #07090e; color: #f8fafc;
+    display: flex; align-items: center; justify-content: center;
+    width: 100vw; height: 100vh; overflow: hidden;
+  }
+  #game-wrap {
+    position: relative; width: 100vw; height: 100vh;
+    background: #141a24; overflow: hidden;
+  }
+  canvas#cv {
+    width: 100%; height: 100%; display: block;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+
+  /* Retro Chibi MMORPG Panels */
+  .rpg-panel {
+    background: rgba(16, 21, 33, 0.9);
+    border: 2px solid #475569;
+    box-shadow: inset 0 0 0 2px #1e293b, 0 6px 16px rgba(0,0,0,0.7);
+    border-radius: 8px;
+  }
+
+  /* Top-Left Classic Portrait & HP/MP Frame (Inspired by Reference) */
+  .hud-portrait {
+    position: absolute; top: 10px; left: 10px; z-index: 16;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(15, 20, 32, 0.88); border: 2px solid #64748b;
+    padding: 5px 10px 5px 6px; border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.65);
+  }
+  .portrait-frame {
+    position: relative; width: 48px; height: 48px;
+    background: #1e293b; border: 2px solid #facc15; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas#portrait-cv { width: 42px; height: 42px; image-rendering: pixelated; }
+  .lvl-badge {
+    position: absolute; bottom: -4px; right: -4px;
+    background: #0f172a; border: 1.5px solid #facc15; color: #facc15;
+    font-family: 'Press Start 2P', monospace; font-size: 8px;
+    padding: 2px 4px; border-radius: 4px;
+  }
+  .p-bars { display: flex; flex-direction: column; gap: 3px; width: 145px; }
+  .mini-bar { position: relative; height: 12px; background: #090d16; border: 1.5px solid #475569; border-radius: 4px; overflow: hidden; }
+  .mini-fill { height: 100%; transition: width 0.1s; }
+  .mini-lbl { position: absolute; inset: 0; font-size: 9px; font-weight: 700; line-height: 9px; text-align: center; text-shadow: 1px 1px 0 #000; }
+
+  /* Top Menu Strip */
+  .hud-top {
+    position: absolute; top: 10px; left: 232px;
+    display: flex; gap: 4px; flex-wrap: wrap; z-index: 15;
+    max-width: calc(100% - 490px);
+  }
+  .btn {
+    background: linear-gradient(180deg, #334155, #1e293b);
+    color: #f8fafc; border: 2px solid #64748b;
+    padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    font-size: 11px; font-weight: 700; transition: 0.1s;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .btn:hover { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-color: #93c5fd; }
+  .btn:active { transform: scale(0.96); }
+  .btn.active { background: linear-gradient(180deg, #eab308, #b45309); border-color: #fef08a; }
+  .btn.green { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #86efac; }
+
+  /* Boss HP Bar */
+  #boss-hud {
+    position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
+    width: min(440px, 72%); padding: 5px 10px; z-index: 14; display: none; text-align: center;
+    border-color: #f43f5e;
+  }
+  #boss-title { font-size: 11px; color: #fda4af; font-weight: 700; margin-bottom: 3px; }
+  .boss-bg { width: 100%; height: 10px; background: #1a0910; border: 1.5px solid #fb7185; border-radius: 3px; overflow: hidden; }
+  #boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #be123c, #f43f5e, #fb923c); transition: width 0.1s; }
+
+  /* Top-Right Full Open-World Mini-Map & Chat */
+  .hud-right {
+    position: absolute; top: 10px; right: 10px; width: 246px;
+    padding: 7px; font-size: 11px; z-index: 15;
+  }
+  .radar-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid #334155; gap: 6px; }
+  canvas#radar { width: 104px; height: 72px; background: #0b131e; border: 2px solid #64748b; border-radius: 4px; image-rendering: pixelated; flex-shrink: 0; }
+  #chat-log { height: 64px; overflow-y: auto; color: #cbd5e1; line-height: 1.3; margin-bottom: 4px; font-size: 10.5px; }
+  #chat-log::-webkit-scrollbar { width: 4px; }
+  #chat-log::-webkit-scrollbar-thumb { background: #475569; }
+  .chat-row { display: flex; gap: 4px; }
+  .chat-row input { flex: 1; background: #090d16; border: 1px solid #475569; color: #fff; padding: 3px 6px; border-radius: 4px; font-size: 11px; outline: none; }
+
+  /* Combo Counter */
+  #combo-box { position: absolute; right: 20px; top: 215px; text-align: right; pointer-events: none; z-index: 12; display: none; }
+  #combo-num { font-family: 'Press Start 2P', monospace; font-size: 22px; color: #facc15; text-shadow: 2px 2px 0 #78350f, 0 0 10px #f59e0b; }
+  #combo-sub { font-size: 10px; font-weight: 700; color: #fef08a; }
+
+  /* Virtual Touch Joystick (Bottom-Left) */
+  #joy-zone {
+    position: absolute; bottom: 22px; left: 22px; width: 112px; height: 112px;
+    border-radius: 50%; background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.22); z-index: 16; touch-action: none;
+  }
+  #joy-knob {
+    position: absolute; top: 34px; left: 34px; width: 40px; height: 40px;
+    border-radius: 50%; background: rgba(250, 204, 21, 0.55);
+    border: 2px solid #fef08a; pointer-events: none;
+  }
+
+  /* Bottom Skill Dock + Classic Round Action Buttons (Bottom-Right) */
+  .hud-bottom {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    padding: 6px 12px; text-align: center; z-index: 15; max-width: 720px;
+  }
+  #stats-bar { font-size: 11px; color: #fde047; font-weight: 700; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
+  .skills { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .sk-btn {
+    position: relative; overflow: hidden; min-width: 92px; padding: 5px 7px;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 2px solid #64748b; border-radius: 8px; color: #fff;
+    cursor: pointer; font-size: 11px; font-weight: 700; text-shadow: 1px 1px 0 #000;
+  }
+  .sk-btn:hover { border-color: #38bdf8; }
+  .sk-cd { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; background: rgba(2, 6, 23, 0.82); pointer-events: none; }
+  .sk-sub { display: block; font-size: 9px; color: #94a3b8; font-weight: 400; }
+
+  /* Round Action Orbs Bottom-Right (Matching Reference Screenshot) */
+  .round-orbs {
+    position: absolute; bottom: 18px; right: 18px; display: flex; gap: 10px; align-items: flex-end; z-index: 16;
+  }
+  .orb-btn {
+    position: relative; width: 58px; height: 58px; border-radius: 50%;
+    border: 3px solid #cbd5e1; box-shadow: 0 6px 14px rgba(0,0,0,0.75), inset 0 0 10px rgba(0,0,0,0.6);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 10px; text-shadow: 1px 1px 0 #000; overflow: hidden;
+  }
+  .orb-btn:active { transform: scale(0.92); }
+  .orb-slash { width: 66px; height: 66px; background: radial-gradient(circle at 35% 35%, #7f1d1d, #2b0909); border-color: #fca5a5; }
+  .orb-skill { background: radial-gradient(circle at 35% 35%, #14532d, #052e16); border-color: #86efac; }
+  .orb-ult { background: radial-gradient(circle at 35% 35%, #78350f, #271003); border-color: #fde047; }
+
+  /* Modals */
+  .modal {
+    position: absolute; top: 68px; left: 10px; width: min(400px, 92%); max-height: 74%;
+    overflow-y: auto; padding: 12px; z-index: 25; display: none; font-size: 12px;
+  }
+  .modal h3 { color: #38bdf8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 5px; font-size: 14px; }
+  .item-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid #1e293b; gap: 6px; }
+  .equip-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #090d16; border: 1px solid #334155; padding: 8px; border-radius: 5px; margin-bottom: 8px; font-size: 11px; }
+
+  /* Lobby */
+  #lobby {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(20, 32, 54, 0.9), rgba(7, 10, 18, 0.97));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 40; gap: 12px; padding: 18px; text-align: center;
+  }
+  .pixel-title {
+    font-family: 'Press Start 2P', monospace; font-size: clamp(14px, 2.3vw, 22px);
+    color: #facc15; text-shadow: 3px 3px 0 #78350f, 0 0 18px rgba(250, 204, 21, 0.45);
+    line-height: 1.45;
+  }
+  .class-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-width: 500px; width: 100%; }
+  .class-card {
+    background: #131b2e; border: 2px solid #334155; padding: 10px;
+    border-radius: 8px; cursor: pointer; text-align: left; transition: 0.12s;
+  }
+  .class-card.selected { border-color: #facc15; background: #1e293b; box-shadow: 0 0 14px rgba(250, 204, 21, 0.28); }
+  @media (max-width: 900px) {
+    .hud-bottom { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="cv"></canvas>
+
+  <!-- Lobby -->
+  <div id="lobby">
+    <div class="pixel-title">⚔️ MINI AQW ONLINE v6<br><span style="font-size:0.65em; color:#4ade80;">OPEN-WORLD CHIBI PIXEL MMORPG</span></div>
+    <p style="color:#cbd5e1; font-size:13px;">โลกกว้าง 3200×2200 พิกเซล • ตัวละคร Chibi ขอบดำ 16-Bit • 16 เอฟเฟกต์สกิลอนิเมะสุดอลังการ</p>
+    <div class="class-grid" id="class-grid"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+      <input id="hero-name" value="Hero" maxlength="12" placeholder="ชื่อฮีโร่..." style="padding:8px 12px; border-radius:6px; border:2px solid #52668d; background:#0b101b; color:#fff; font-weight:700; outline:none;">
+      <button class="btn active" style="padding:8px 22px; font-size:14px;" onclick="startGame()">▶ เข้าสู่โลก MMORPG</button>
+    </div>
+    <div style="font-size:11px; color:#94a3b8; line-height:1.5;">
+      <b>ควบคุม:</b> [WASD / ลูกศร / จอยซ้าย / คลิกพื้น] เดินสำรวจโลกกว้าง • [J/K/L/R] สกิล 4 ท่า • [Shift] แดช • [Space] กระโดด • [T] ออโต้ตี
+    </div>
+  </div>
+
+  <!-- Top-Left Portrait & Bars -->
+  <div class="hud-portrait" id="hud-portrait" style="display:none;">
+    <div class="portrait-frame">
+      <canvas id="portrait-cv" width="21" height="21"></canvas>
+      <div class="lvl-badge" id="p-lvl-badge">1</div>
+    </div>
+    <div class="p-bars">
+      <div style="font-size:11px; font-weight:700; color:#fef08a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="p-name-tag">Hero</div>
+      <div class="mini-bar"><div class="mini-fill" id="hp-fill" style="width:100%; background:linear-gradient(90deg,#dc2626,#ef4444);"></div><div class="mini-lbl" id="hp-txt">160/160</div></div>
+      <div class="mini-bar"><div class="mini-fill" id="mp-fill" style="width:100%; background:linear-gradient(90deg,#1d4ed8,#38bdf8);"></div><div class="mini-lbl" id="mp-txt">90/90</div></div>
+      <div class="mini-bar" style="height:7px;"><div class="mini-fill" id="exp-fill" style="width:0%; background:#facc15;"></div></div>
+    </div>
+  </div>
+
+  <!-- Top Menu Bar -->
+  <div class="hud-top" id="hud-top" style="display:none;">
+    <span class="btn active" id="room-badge">🌲 [Battleon Town]</span>
+    <button class="btn" onclick="toggleModal('bag')">🎒 Bag & Forge [B]</button>
+    <button class="btn" onclick="toggleModal('shop')">🛒 Shop [V]</button>
+    <button class="btn" onclick="toggleModal('stats')">📊 Stats [C]</button>
+    <button class="btn" onclick="toggleModal('quest')">📜 Quests [N]</button>
+    <button class="btn" onclick="cycleClass()">⚔️ Class [Q]</button>
+    <button class="btn green" onclick="usePotion()">🧪 Heal [H]</button>
+    <button class="btn" id="auto-btn" onclick="toggleAuto()">🤖 Auto [T]</button>
+    <button class="btn" id="sfx-btn" onclick="toggleAudio()">🔊 SFX</button>
+    <button class="btn" onclick="nextRoom(1)">🌀 Warp &gt;</button>
+  </div>
+
+  <!-- Boss HP Bar -->
+  <div id="boss-hud" class="rpg-panel">
+    <div id="boss-title">☠️ ASTRAL DRAGON [RAID BOSS]</div>
+    <div class="boss-bg"><div id="boss-fill"></div></div>
+  </div>
+
+  <!-- Top-Right Mini-map + Online World Chat -->
+  <div class="hud-right rpg-panel" id="hud-right" style="display:none;">
+    <div class="radar-row">
+      <div>
+        <div style="color:#facc15; font-weight:700;">CH-1: Battleon</div>
+        <div id="online-cnt" style="color:#4ade80; font-size:10px;">● 11 Heroes Online</div>
+        <div id="coord-txt" style="color:#94a3b8; font-size:10px;">X: 1600 Y: 1100</div>
+      </div>
+      <canvas id="radar" width="104" height="72"></canvas>
+    </div>
+    <div id="chat-log"></div>
+    <div class="chat-row">
+      <input id="chat-in" placeholder="แชท /dance /gg /sit..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn" onclick="sendChat()">ส่ง</button>
+    </div>
+  </div>
+
+  <!-- Combo -->
+  <div id="combo-box">
+    <div id="combo-num">0</div>
+    <div id="combo-sub">COMBO HIT!</div>
+  </div>
+
+  <!-- Touch Joystick -->
+  <div id="joy-zone" style="display:none;"><div id="joy-knob"></div></div>
+
+  <!-- Bottom Desktop Skill Dock -->
+  <div class="hud-bottom rpg-panel" id="hud-bottom" style="display:none;">
+    <div id="stats-bar"></div>
+    <div class="skills">
+      <button class="sk-btn" onclick="castSkill(0)"><div class="sk-cd" id="cd-0"></div><span>[J] โจมตี</span><span class="sk-sub" id="sk0">Valor Slash</span></button>
+      <button class="sk-btn" onclick="castSkill(1)"><div class="sk-cd" id="cd-1"></div><span>[K] สกิล 1</span><span class="sk-sub" id="sk1">Shield Charge</span></button>
+      <button class="sk-btn" onclick="castSkill(2)"><div class="sk-cd" id="cd-2"></div><span>[L] สกิลหมู่</span><span class="sk-sub" id="sk2">Judgment Spin</span></button>
+      <button class="sk-btn" onclick="castSkill(3)"><div class="sk-cd" id="cd-3"></div><span>[R] อัลติเมท</span><span class="sk-sub" id="sk3">Aegis Cataclysm</span></button>
+      <button class="sk-btn" onclick="dash()"><div class="sk-cd" id="cd-dash"></div><span>[Shift] แดช</span><span class="sk-sub">Dodge</span></button>
+      <button class="sk-btn" onclick="cycleTarget()"><span>[Tab] ล็อกเป้า</span><span class="sk-sub">Target</span></button>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Round Action Orbs (Reference UI Style) -->
+  <div class="round-orbs" id="round-orbs" style="display:none;">
+    <button class="orb-btn orb-ult" onclick="castSkill(3)"><span>ULT</span><span style="font-size:8px;color:#fde047;">[R]</span></button>
+    <button class="orb-btn orb-skill" onclick="castSkill(2)"><span>AOE</span><span style="font-size:8px;color:#86efac;">[L]</span></button>
+    <button class="orb-btn orb-skill" onclick="castSkill(1)"><span>SK1</span><span style="font-size:8px;color:#86efac;">[K]</span></button>
+    <button class="orb-btn orb-slash" onclick="castSkill(0)"><span style="font-size:13px;">⚔️</span><span>ATK [J]</span></button>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal rpg-panel" id="modal-bag"></div>
+  <div class="modal rpg-panel" id="modal-shop"></div>
+  <div class="modal rpg-panel" id="modal-stats"></div>
+  <div class="modal rpg-panel" id="modal-quest"></div>
+</div>
+
+<script>
+// ============================================================================
+// 1. MASSIVE OPEN-WORLD & RPG CONFIGURATION
+// ============================================================================
+const WORLD_W = 3200;
+const WORLD_H = 2200;
+const TILE_SZ = 64;
+
+const CLASSES = [
+  { name: "Knight (อัศวิน)", color: "#dc2626", trim: "#facc15", hair: "#facc15", hp: 170, mp: 90, atk: 18, spd: 285, wType: "sword", shield: true, skills: ["Valor Slash", "Shield Charge", "Judgment Spin", "Aegis Cataclysm"] },
+  { name: "Mage (จอมเวท)", color: "#2563eb", trim: "#38bdf8", hair: "#c084fc", hp: 115, mp: 170, atk: 16, spd: 270, wType: "staff", shield: false, skills: ["Arcane Bolt", "Inferno Orb", "Astral Nova", "Meteor Apocalypse"] },
+  { name: "Ninja (นินจา)", color: "#16a34a", trim: "#86efac", hair: "#1e293b", hp: 130, mp: 120, atk: 17, spd: 355, wType: "dagger", shield: true, skills: ["Twin Fang", "Shadow Blink", "Blade Tempest", "Phantom Execution"] },
+  { name: "Samurai (ซามูไร)", color: "#d97706", trim: "#fef08a", hair: "#f8fafc", hp: 150, mp: 110, atk: 20, spd: 305, wType: "katana", shield: false, skills: ["Crescent Cut", "Iaido Flash", "Cherry Storm", "Dragon Ascension"] }
+];
+
+const ROOMS = [
+  { id: "battleon", title: "Battleon Outskirts", grass: "#6ea338", grassDark: "#538225", path: "#9c7a54", cliff: "#6b584c", mobs: [0, 0, 0, 1, 1] },
+  { id: "forest", title: "Whispering Slime Woods", grass: "#3d8b40", grassDark: "#2b692e", path: "#785c3e", cliff: "#4b5563", mobs: [0, 0, 1, 1, 1, 2] },
+  { id: "citadel", title: "Shadow Citadel Courtyard", grass: "#4c3b6e", grassDark: "#382a54", path: "#645d75", cliff: "#272236", mobs: [1, 1, 2, 2, 2] },
+  { id: "ruins", title: "Golden Sun Ruins", grass: "#b58938", grassDark: "#946d27", path: "#d6b370", cliff: "#78552b", mobs: [1, 2, 2, 2, 3] },
+  { id: "volcano", title: "Magma Caldera", grass: "#4a2521", grassDark: "#331714", path: "#6b3830", cliff: "#1f1918", mobs: [2, 2, 3, 3] },
+  { id: "sanctum", title: "Astral Dragon Shrine", grass: "#243b66", grassDark: "#18294a", path: "#47699e", cliff: "#0f172a", mobs: [2, 3, 4] }
+];
+
+const MOB_TYPES = [
+  { name: "Green Slime", hp: 80, atk: 7, exp: 40, gold: 18, color: "#4ade80", dark: "#15803d", kind: "slime", scale: 3.2 },
+  { name: "Shadow Slime", hp: 155, atk: 14, exp: 78, gold: 36, color: "#c084fc", dark: "#6b21a8", kind: "slime", scale: 3.6 },
+  { name: "Shadow Lord", hp: 290, atk: 21, exp: 150, gold: 68, color: "#f43f5e", dark: "#881337", kind: "lord", scale: 3.6 },
+  { name: "Magma Golem", hp: 480, atk: 28, exp: 245, gold: 115, color: "#f97316", dark: "#7c2d12", kind: "golem", scale: 4.3, boss: true },
+  { name: "Astral Dragon [BOSS]", hp: 1350, atk: 40, exp: 720, gold: 360, color: "#38bdf8", dark: "#0369a1", kind: "dragon", scale: 5.0, boss: true }
+];
+
+const SHOP = [
+  { id: "pot", name: "Health Potion (+110 HP)", type: "consumable", price: 20, heal: 110, mp: 0 },
+  { id: "mpot", name: "Mana Elixir (+80 MP)", type: "consumable", price: 20, heal: 0, mp: 80 },
+  { id: "sw1", name: "Tempered Broadsword (+10 ATK)", type: "weapon", price: 85, atk: 10, tier: 1 },
+  { id: "sw2", name: "Inferno Claymore (+20 ATK)", type: "weapon", price: 210, atk: 20, tier: 2 },
+  { id: "sw3", name: "Astral Dragon Blade (+38 ATK)", type: "weapon", price: 480, atk: 38, tier: 3 },
+  { id: "ar1", name: "Paladin Plate (+85 HP, +7 ATK)", type: "armor", price: 165, hp: 85, atk: 7, tier: 1 },
+  { id: "ar2", name: "Astral Sovereign Armor (+170 HP, +16 ATK)", type: "armor", price: 420, hp: 170, atk: 16, tier: 2 },
+  { id: "pet1", name: "Pet: Baby Dragon (+22% DMG)", type: "pet", price: 320, pet: "Baby Dragon" },
+  { id: "pet2", name: "Pet: Shadow Wisp (+35% DMG)", type: "pet", price: 620, pet: "Shadow Wisp" }
+];
+
+const QUESTS = [
+  { id: "q0", title: "Slime Cleanup", desc: "กำจัด Green Slime 4 ตัว", kind: 0, goal: 4, gold: 75, exp: 90, titleRew: "Slime Hunter" },
+  { id: "q1", title: "Shadow Patrol", desc: "กำจัด Shadow Slime 4 ตัว", kind: 1, goal: 4, gold: 155, exp: 180, titleRew: "Shadow Walker" },
+  { id: "q2", title: "Citadel Purge", desc: "กำจัด Shadow Lord 3 ตัว", kind: 2, goal: 3, gold: 260, exp: 310, titleRew: "Lord Breaker" },
+  { id: "q3", title: "Magma Core Hunt", desc: "กำจัด Magma Golem 2 ตัว", kind: 3, goal: 2, gold: 410, exp: 490, titleRew: "Magma Forged" },
+  { id: "q4", title: "Astral Raid Boss", desc: "ปราบบอส Astral Dragon 1 ตัว", kind: 4, goal: 1, gold: 920, exp: 1150, titleRew: "Dragon Slayer" }
+];
+
+// ============================================================================
+// 2. RETRO 16-BIT CHIPTUNE AUDIO ENGINE
+// ============================================================================
+let audioCtx = null, sfxOn = true;
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function toggleAudio() {
+  sfxOn = !sfxOn;
+  document.getElementById("sfx-btn").textContent = sfxOn ? "🔊 SFX" : "🔇 SFX";
+}
+function playSfx(type) {
+  if (!sfxOn) return;
+  initAudio();
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  if (type === "slash") {
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(540, t); osc.frequency.exponentialRampToValueAtTime(90, t + 0.14);
+    gain.gain.setValueAtTime(0.11, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.start(t); osc.stop(t + 0.14);
+  } else if (type === "magic") {
+    osc.type = "square"; osc.frequency.setValueAtTime(480, t); osc.frequency.exponentialRampToValueAtTime(1240, t + 0.24);
+    gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.start(t); osc.stop(t + 0.24);
+  } else if (type === "ult") {
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(210, t); osc.frequency.exponentialRampToValueAtTime(40, t + 0.55);
+    gain.gain.setValueAtTime(0.2, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    osc.start(t); osc.stop(t + 0.55);
+  } else if (type === "hit") {
+    osc.type = "triangle"; osc.frequency.setValueAtTime(175, t); osc.frequency.exponentialRampToValueAtTime(50, t + 0.08);
+    gain.gain.setValueAtTime(0.12, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    osc.start(t); osc.stop(t + 0.08);
+  } else if (type === "coin") {
+    osc.type = "square"; osc.frequency.setValueAtTime(987, t); osc.frequency.setValueAtTime(1318, t + 0.06);
+    gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.start(t); osc.stop(t + 0.18);
+  } else if (type === "levelup") {
+    [523, 659, 784, 1046].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "square"; o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.setValueAtTime(f, t + i * 0.08);
+      g.gain.setValueAtTime(0.09, t + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.28);
+      o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.28);
+    });
+  }
+}
+
+// ============================================================================
+// 3. CRISP 16-BIT PIXEL ART SPRITE FACTORY (BLACK OUTLINES LIKE REFERENCE)
+// ============================================================================
+function px(g, x, y, w, h, col) {
+  g.fillStyle = col;
+  g.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+}
+function makeSprite(w, h, fn) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  fn(g, w, h);
+  return c;
+}
+
+const SPRITES = {};
+function buildSprites() {
+  // Lush Pixel Oak Tree (32x42) with black outline & layered canopy
+  SPRITES.treeGreen = makeSprite(32, 42, g => {
+    px(g, 13, 28, 6, 13, "#111827");
+    px(g, 14, 28, 4, 12, "#78350f");
+    px(g, 15, 28, 1, 12, "#92400e");
+    // Canopy dark outline
+    px(g, 5, 10, 22, 18, "#0f172a");
+    px(g, 8, 5, 16, 25, "#0f172a");
+    px(g, 3, 14, 26, 11, "#0f172a");
+    // Canopy foliage shading
+    px(g, 6, 11, 20, 16, "#15803d");
+    px(g, 9, 6, 14, 23, "#16a34a");
+    px(g, 4, 15, 24, 9, "#16a34a");
+    px(g, 8, 8, 12, 11, "#4ade80");
+    px(g, 11, 7, 7, 6, "#86efac");
+  });
+
+  // Autumn Orange Tree (28x38) matching reference screenshot
+  SPRITES.treeAutumn = makeSprite(28, 38, g => {
+    px(g, 12, 26, 4, 11, "#111827");
+    px(g, 13, 26, 2, 10, "#78350f");
+    px(g, 5, 9, 18, 17, "#0f172a");
+    px(g, 8, 5, 12, 22, "#0f172a");
+    px(g, 6, 10, 16, 15, "#d97706");
+    px(g, 9, 6, 10, 20, "#f59e0b");
+    px(g, 8, 8, 9, 9, "#facc15");
+  });
+
+  // Wooden Crate (20x22)
+  SPRITES.crate = makeSprite(20, 22, g => {
+    px(g, 1, 1, 18, 20, "#0f172a");
+    px(g, 2, 2, 16, 18, "#b45309");
+    px(g, 3, 3, 14, 16, "#d97706");
+    px(g, 2, 6, 16, 2, "#78350f");
+    px(g, 2, 14, 16, 2, "#78350f");
+    px(g, 5, 8, 10, 6, "#f59e0b");
+  });
+
+  // Hunter / Merchant Market Stall with Pelts & Rack (64x48) like reference image
+  SPRITES.stall = makeSprite(64, 48, g => {
+    // Drying rack behind
+    px(g, 14, 4, 2, 24, "#0f172a"); px(g, 48, 4, 2, 24, "#0f172a");
+    px(g, 12, 6, 40, 2, "#78350f");
+    [18, 25, 33, 40].forEach((rx, idx) => {
+      px(g, rx, 8, 4, 11, "#0f172a");
+      px(g, rx + 1, 8, 2, 10, idx % 2 === 0 ? "#cbd5e1" : "#94a3b8");
+    });
+    // Wooden Counter Table
+    px(g, 6, 26, 52, 18, "#0f172a");
+    px(g, 7, 27, 50, 5, "#f3e8d2");
+    px(g, 8, 32, 48, 11, "#92400e");
+    // Goods on table
+    px(g, 13, 28, 7, 4, "#94a3b8");
+    px(g, 26, 27, 8, 5, "#ea580c");
+    px(g, 40, 28, 7, 4, "#64748b");
+  });
+
+  // Pixel Gold Coin & Potion
+  SPRITES.coin = makeSprite(10, 10, g => {
+    px(g, 2, 1, 6, 8, "#0f172a"); px(g, 3, 2, 4, 6, "#eab308"); px(g, 4, 3, 2, 4, "#fef08a");
+  });
+  SPRITES.potion = makeSprite(10, 12, g => {
+    px(g, 3, 1, 4, 3, "#0f172a"); px(g, 4, 1, 2, 2, "#d97706");
+    px(g, 2, 4, 6, 7, "#0f172a"); px(g, 3, 5, 4, 5, "#22c55e"); px(g, 3, 5, 2, 2, "#86efac");
+  });
+}
+buildSprites();
+
+// ============================================================================
+// 4. OPEN-WORLD MAP GENERATOR (3200 x 2200 WITH OBSTACLES, PROPS & ROADS)
+// ============================================================================
+let worldProps = [];
+let worldObstacles = [];
+let worldDecor = [];
+
+function generateMapLayout(roomIdx) {
+  worldProps = [];
+  worldObstacles = [];
+  worldDecor = [];
+
+  // Deterministic pseudo-random based on roomIdx
+  let seed = (roomIdx + 1) * 9301 + 49297;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+
+  // Ground grass tufts & pebbles across 3200x2200
+  for (let i = 0; i < 420; i++) {
+    worldDecor.push({
+      x: 80 + rnd() * (WORLD_W - 160),
+      y: 80 + rnd() * (WORLD_H - 160),
+      kind: rnd() < 0.65 ? "tuft" : "flower",
+      col: rnd() < 0.5 ? "#fef08a" : "#f472b6"
+    });
+  }
+
+  // Central Town / Camp Market Plaza around (1500, 1050)
+  worldProps.push({ type: "stall", x: 1460, y: 950, w: 192, h: 144 });
+  worldObstacles.push({ x: 1375, y: 910, w: 170, h: 45 });
+  worldProps.push({ type: "crate", x: 1620, y: 930, w: 60, h: 66 });
+  worldProps.push({ type: "crate", x: 1620, y: 985, w: 60, h: 66 });
+  worldProps.push({ type: "crate", x: 1675, y: 960, w: 60, h: 66 });
+  worldObstacles.push({ x: 1595, y: 900, w: 115, h: 90 });
+
+  // NPCs in Plaza (Hunter NPC + Cute Dog + Guild Blacksmith)
+  worldProps.push({ type: "npc_hunter", x: 1435, y: 890, name: "Dakuwayne" });
+  worldProps.push({ type: "npc_dog", x: 1510, y: 900 });
+
+  // Trees & Crates scattered around open world (avoiding main dirt roads)
+  for (let i = 0; i < 75; i++) {
+    const tx = 140 + rnd() * (WORLD_W - 280);
+    const ty = 140 + rnd() * (WORLD_H - 280);
+    // Keep central horizontal road (y: 1020..1240) and plaza clear
+    if (Math.abs(ty - 1120) < 150) continue;
+    if (Math.hypot(tx - 1520, ty - 1020) < 320) continue;
+    const isAutumn = (roomIdx === 0 || roomIdx === 3) && rnd() < 0.42;
+    worldProps.push({ type: isAutumn ? "treeAutumn" : "treeGreen", x: tx, y: ty, w: 96, h: 126 });
+    worldObstacles.push({ x: tx - 22, y: ty - 18, w: 44, h: 24 });
+  }
+}
+
+// ============================================================================
+// 5. PLAYER, 12+ ONLINE CHIBI PEERS, MONSTERS & SKILL VFX STATE
+// ============================================================================
+let selClass = 0;
+const grid = document.getElementById("class-grid");
+CLASSES.forEach((c, i) => {
+  const div = document.createElement("div");
+  div.className = "class-card" + (i === 0 ? " selected" : "");
+  div.innerHTML = `<strong style="color:${c.color}; font-size:13px;">${c.name}</strong>
+    <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">HP ${c.hp} | MP ${c.mp} | ATK ${c.atk}</div>
+    <div style="font-size:10px;color:#94a3b8;margin-top:2px;">ULT: ${c.skills[3]}</div>`;
+  div.onclick = () => {
+    selClass = i;
+    document.querySelectorAll(".class-card").forEach((el, idx) => el.classList.toggle("selected", idx === i));
+  };
+  grid.appendChild(div);
+});
+
+let P = {
+  name: "Hero", cls: 0, room: 0, x: 1520, y: 1120, z: 0, vz: 0,
+  dir: "down", facing: 1,
+  lvl: 1, exp: 0, nextExp: 100, gold: 150, statPts: 0, stats: { str: 0, int: 0, agi: 0, vit: 0 },
+  rank: 1, cp: 0, hp: 170, maxHp: 170, mp: 90, maxMp: 90, atk: 18,
+  wPlus: 0, aPlus: 0, wAtk: 0, wTier: 0, aHp: 0, aAtk: 0, aTier: 0,
+  pet: "None", title: "Adventurer", titles: ["Adventurer"], qIdx: 0, qProg: 0,
+  inv: [
+    { id: "pot", name: "Health Potion (+110 HP)", type: "consumable", heal: 110, mp: 0, qty: 4 },
+    { id: "mpot", name: "Mana Elixir (+80 MP)", type: "consumable", heal: 0, mp: 80, qty: 3 }
+  ],
+  cds: [0, 0, 0, 0], dashCd: 0, invulnT: 0,
+  emote: "", emoteT: 0, slashT: 0, skillIdx: 0, hurtT: 0, walkAnim: 0
+};
+
+// 10 Lively Chibi MMORPG Peers (Inspired by Reference Image Names & Styles)
+const PEER_TEMPLATES = [
+  { name: "Davro", guild: "[EskimoBros]", cls: 1, hair: "#92400e", hat: "wizard", lvl: 14, wPlus: 7, pet: "Baby Dragon" },
+  { name: "warby", guild: "[EskimoBros]", cls: 0, hair: "#facc15", hat: "helm", lvl: 12, wPlus: 6, pet: "None" },
+  { name: "Seabeezee", guild: "", cls: 3, hair: "#c084fc", hat: "ribbon", lvl: 11, wPlus: 8, pet: "Shadow Wisp" },
+  { name: "Mopheos", guild: "", cls: 0, hair: "#cbd5e1", hat: "none", lvl: 13, wPlus: 5, pet: "None" },
+  { name: "Bang", guild: "", cls: 3, hair: "#78350f", hat: "none", lvl: 10, wPlus: 7, pet: "None" },
+  { name: "smelly", guild: "", cls: 0, hair: "#facc15", hat: "none", lvl: 9, wPlus: 4, pet: "None" },
+  { name: "Kimmie", guild: "", cls: 1, hair: "#38bdf8", hat: "none", lvl: 11, wPlus: 5, pet: "Shadow Wisp" },
+  { name: "Bayu", guild: "", cls: 1, hair: "#1e293b", hat: "wizard", lvl: 15, wPlus: 6, pet: "None" },
+  { name: "Manz", guild: "", cls: 2, hair: "#f8fafc", hat: "none", lvl: 10, wPlus: 4, pet: "None" },
+  { name: "Hath", guild: "", cls: 2, hair: "#ea580c", hat: "none", lvl: 8, wPlus: 3, pet: "None" }
+];
+const PEER_CHATS = [
+  "แผนที่กว้างมาก! ไปล่าบอสกัน", "ตีบวก +8 ติดแล้วโว้ย!", "สกิลอัลติโคตรอลังการ!",
+  "LFG Astral Dragon Raid!", "ใครมีเควสสไลม์บ้าง?", "GG! สนุกมาก"
+];
+
+let cam = { x: 1520, y: 1120 };
+let onlinePeers = [], monsters = [], lootDrops = [], vfxList = [], particles = [], floatTexts = [], afterimages = [];
+let targetIdx = -1, keys = {}, started = false, autoAttack = false;
+let comboCount = 0, comboTimer = 0, shakeT = 0, hitStopT = 0, flashT = 0, moveTarget = null, warpCooldown = 0;
+
+function recalc() {
+  const c = CLASSES[P.cls];
+  P.maxHp = c.hp + (P.lvl - 1) * 24 + P.stats.vit * 16 + P.aHp + P.aPlus * 18;
+  P.maxMp = c.mp + (P.lvl - 1) * 12 + P.stats.int * 14;
+  const mainStat = P.cls === 1 ? P.stats.int : P.stats.str;
+  P.atk = c.atk + (P.lvl - 1) * 3 + mainStat * 2 + (P.rank - 1) * 2 + P.wAtk + P.wPlus * 4 + P.aAtk;
+  P.hp = Math.min(P.hp, P.maxHp);
+  P.mp = Math.min(P.mp, P.maxMp);
+  drawPortrait();
+}
+
+function saveGame() { localStorage.setItem("mini_aqw_v6_openworld", JSON.stringify(P)); }
+function loadGame() {
+  const raw = localStorage.getItem("mini_aqw_v6_openworld");
+  if (raw) { try { Object.assign(P, JSON.parse(raw)); } catch(e){} }
+}
+
+function spawnRoom(entrySide = "center") {
+  const r = ROOMS[P.room];
+  document.getElementById("room-badge").textContent = `🌲 [${r.title}]`;
+  generateMapLayout(P.room);
+
+  if (entrySide === "left") { P.x = 220; P.y = 1120; }
+  else if (entrySide === "right") { P.x = WORLD_W - 220; P.y = 1120; }
+  else { P.x = 1520; P.y = 1120; }
+
+  cam.x = P.x; cam.y = P.y;
+  moveTarget = null; lootDrops = []; vfxList = []; particles = [];
+
+  // Spawn 14 Monsters across the massive 3200x2200 Open World!
+  monsters = [];
+  const totalMobs = P.room === 5 ? 8 : 14;
+  for (let i = 0; i < totalMobs; i++) {
+    const kind = r.mobs[i % r.mobs.length];
+    const t = MOB_TYPES[kind];
+    const angle = (i / totalMobs) * Math.PI * 2;
+    const dist = t.boss ? 950 : (480 + (i % 3) * 360);
+    const mx = Math.max(240, Math.min(WORLD_W - 240, 1600 + Math.cos(angle) * dist));
+    const my = Math.max(240, Math.min(WORLD_H - 240, 1100 + Math.sin(angle) * (dist * 0.72)));
+    monsters.push({
+      kind, x: mx, y: my, homeX: mx, homeY: my,
+      hp: t.hp, maxHp: t.hp, dead: false, resp: 0,
+      atkCd: 1.4, hurtT: 0, phase: i * 1.1, facing: -1
+    });
+  }
+  targetIdx = 0;
+
+  // Spawn 10 Chibi Online Players across Town & Hunting Grounds
+  onlinePeers = PEER_TEMPLATES.map((tpl, idx) => {
+    const nearTown = idx < 6;
+    const bx = nearTown ? (1260 + (idx % 3) * 180) : (550 + idx * 240);
+    const by = nearTown ? (1040 + Math.floor(idx / 3) * 135) : (620 + (idx % 4) * 320);
+    return {
+      ...tpl, x: bx, y: by, z: 0, dir: "down", facing: idx % 2 === 0 ? 1 : -1,
+      walkAnim: idx, slashT: 0, skillIdx: 0, atkCd: 1.4 + idx * 0.3,
+      chat: idx === 0 && P.room === 0 ? "ยินดีต้อนรับสู่ Battleon!" : "",
+      chatT: idx === 0 && P.room === 0 ? 4.0 : 0, aiTimer: 1 + idx * 0.4
+    };
+  });
+  document.getElementById("online-cnt").textContent = `● ${onlinePeers.length + 1} Heroes Online`;
+  updateBossHud();
+}
+
+function addChat(msg) {
+  const log = document.getElementById("chat-log");
+  log.innerHTML += `<div>${msg}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function updateBossHud() {
+  // Show nearest alive boss
+  let nearBoss = null, bestD = 99999;
+  monsters.forEach(m => {
+    if (!m.dead && MOB_TYPES[m.kind].boss) {
+      const d = Math.hypot(m.x - P.x, m.y - P.y);
+      if (d < bestD) { bestD = d; nearBoss = m; }
+    }
+  });
+  const hud = document.getElementById("boss-hud");
+  if (nearBoss && bestD < 1100) {
+    hud.style.display = "block";
+    document.getElementById("boss-title").textContent = `☠️ ${MOB_TYPES[nearBoss.kind].name} (${nearBoss.hp} / ${nearBoss.maxHp})`;
+    document.getElementById("boss-fill").style.width = `${(nearBoss.hp / nearBoss.maxHp) * 100}%`;
+  } else {
+    hud.style.display = "none";
+  }
+}
+
+function startGame() {
+  initAudio();
+  loadGame();
+  P.name = document.getElementById("hero-name").value.trim() || P.name;
+  P.cls = selClass;
+  recalc(); P.hp = P.maxHp; P.mp = P.maxMp;
+  document.getElementById("lobby").style.display = "none";
+  document.getElementById("hud-portrait").style.display = "flex";
+  document.getElementById("hud-top").style.display = "flex";
+  document.getElementById("hud-right").style.display = "block";
+  document.getElementById("hud-bottom").style.display = "block";
+  document.getElementById("round-orbs").style.display = "flex";
+  document.getElementById("joy-zone").style.display = "block";
+  updateSkillLabels();
+  spawnRoom("center");
+  addChat(`<span style="color:#4ade80">[World] โลกเปิดกว้าง 3200×2200! เดินไปประตูซ้าย/ขวาเพื่อข้ามแผนที่</span>`);
+  started = true;
+}
+
+function addFloat(x, y, txt, color = "#fde047", size = 15) {
+  floatTexts.push({ x, y, txt, color, size, t: 0.95 });
+}
+
+function spawnParticles(x, y, color, count = 12, speed = 180) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 50 + Math.random() * speed;
+    particles.push({
+      x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45,
+      color, size: 4 + Math.floor(Math.random() * 5), t: 0.45 + Math.random() * 0.2
+    });
+  }
+}
+
+function cycleTarget() {
+  // Lock nearest alive monster
+  const alive = monsters.map((m, i) => m.dead ? -1 : i).filter(i => i >= 0);
+  if (!alive.length) { targetIdx = -1; return; }
+  alive.sort((a, b) => Math.hypot(monsters[a].x - P.x, monsters[a].y - P.y) - Math.hypot(monsters[b].x - P.x, monsters[b].y - P.y));
+  const cur = alive.indexOf(targetIdx);
+  targetIdx = alive[(cur + 1) % alive.length];
+}
+
+function dash() {
+  if (!started || P.dashCd > 0) return;
+  P.dashCd = 2.0;
+  P.invulnT = 0.45;
+  playSfx("slash");
+  for (let i = 0; i < 5; i++) {
+    afterimages.push({ x: P.x + P.facing * i * 32, y: P.y, z: P.z, cls: P.cls, facing: P.facing, dir: P.dir, t: 0.24 + i * 0.04 });
+  }
+  P.x = Math.max(80, Math.min(WORLD_W - 80, P.x + P.facing * 165));
+  moveTarget = null;
+  spawnParticles(P.x, P.y - 20, "#38bdf8", 10, 120);
+  addFloat(P.x, P.y - 80, "FLASH DASH!", "#38bdf8", 13);
+}
+
+// ============================================================================
+// 6. MULTI-PHASE ANIME / PIXEL SKILL ANIMATIONS (16 UNIQUE CLASS SKILLS)
+// ============================================================================
+function castSkill(idx) {
+  if (!started || P.cds[idx] > 0) return;
+  const cdTable = [0.38, 2.4, 4.8, 9.5];
+  const mpTable = [0, 14, 24, 42];
+  const multTable = [1.05, 2.3, 2.0, 4.25];
+
+  if (P.mp < mpTable[idx]) {
+    addFloat(P.x, P.y - 80, "MP ไม่พอ!", "#60a5fa", 13);
+    return;
+  }
+
+  let m = monsters[targetIdx];
+  if (!m || m.dead || Math.hypot(m.x - P.x, m.y - P.y) > 560) {
+    // Auto-select closest monster within 520px
+    let best = -1, bd = 520;
+    monsters.forEach((mon, i) => {
+      if (!mon.dead) {
+        const d = Math.hypot(mon.x - P.x, mon.y - P.y);
+        if (d < bd) { bd = d; best = i; }
+      }
+    });
+    if (best >= 0) { targetIdx = best; m = monsters[best]; }
+  }
+  if (m && !m.dead) P.facing = m.x >= P.x ? 1 : -1;
+
+  P.mp -= mpTable[idx];
+  P.cds[idx] = cdTable[idx];
+  P.slashT = 0.32;
+  P.skillIdx = idx;
+
+  if (idx === 0) playSfx("slash");
+  else if (idx === 3) playSfx("ult");
+  else playSfx("magic");
+
+  const tx = (m && !m.dead) ? m.x : (P.x + P.facing * 140);
+  const ty = (m && !m.dead) ? m.y : P.y;
+
+  // Trigger Class-Specific Multi-Phase Anime Pixel VFX
+  triggerSkillVFX(P.cls, idx, P.x, P.y, tx, ty, P.facing);
+
+  const isAoe = idx >= 2;
+  const range = P.cls === 1 ? 460 : (isAoe ? 270 : 185);
+
+  monsters.forEach((mon, i) => {
+    if (mon.dead) return;
+    if (!isAoe && i !== targetIdx) return;
+    if (Math.hypot(mon.x - P.x, mon.y - P.y) <= range) {
+      const crit = Math.random() < (0.15 + P.stats.agi * 0.015);
+      const petMult = P.pet === "Shadow Wisp" ? 1.35 : (P.pet === "Baby Dragon" ? 1.22 : 1.0);
+      const comboMult = 1 + Math.min(0.45, comboCount * 0.015);
+      const dmg = Math.max(1, Math.round(P.atk * multTable[idx] * petMult * comboMult * (crit ? 1.85 : 1.0)));
+
+      mon.hp = Math.max(0, mon.hp - dmg);
+      mon.hurtT = 0.16;
+      // Directional knockback
+      const ang = Math.atan2(mon.y - P.y, mon.x - P.x);
+      if (!MOB_TYPES[mon.kind].boss) {
+        mon.x += Math.cos(ang) * (idx === 3 ? 42 : 18);
+        mon.y += Math.sin(ang) * (idx === 3 ? 42 : 18);
+      }
+
+      comboCount++;
+      comboTimer = 4.2;
+      if (crit || idx === 3) hitStopT = 0.032;
+
+      playSfx("hit");
+      spawnParticles(mon.x, mon.y - 25, crit ? "#facc15" : CLASSES[P.cls].trim, crit ? 16 : 9, 200);
+      addFloat(mon.x, mon.y - 62, crit ? `CRIT! ${dmg}` : `${dmg}`, crit ? "#fb7185" : "#fde047", crit ? 18 : 14);
+
+      if (mon.hp <= 0) handleMonsterDeath(mon);
+      updateBossHud();
+    }
+  });
+}
+
+function triggerSkillVFX(cls, idx, sx, sy, tx, ty, facing) {
+  const c = CLASSES[cls];
+  if (idx === 0) {
+    // Basic Attack: Crescent Pixel Slash Wave + Spark
+    vfxList.push({ type: "crescent_slash", x: sx + facing * 42, y: sy - 26, facing, color: c.trim, core: "#fff", t: 0.28, maxT: 0.28 });
+    if (cls === 1) {
+      vfxList.push({ type: "projectile", sx, sy: sy - 28, tx, ty: ty - 24, color: "#38bdf8", size: 16, t: 0.25, maxT: 0.25 });
+    }
+  } else if (idx === 1) {
+    // Skill 1
+    if (cls === 0) { // Knight: Shield Charge Dash + Golden Shock
+      P.x = Math.max(80, Math.min(WORLD_W - 80, sx + facing * 95));
+      vfxList.push({ type: "shield_bash", x: P.x + facing * 45, y: sy - 24, facing, t: 0.36, maxT: 0.36 });
+      shakeT = 0.2;
+    } else if (cls === 1) { // Mage: Giant Inferno Fireball
+      vfxList.push({ type: "projectile", sx, sy: sy - 32, tx, ty: ty - 24, color: "#f97316", size: 28, t: 0.34, maxT: 0.34 });
+    } else if (cls === 2) { // Ninja: Shadow Blink Behind Target + Cross Slash
+      P.x = Math.max(80, Math.min(WORLD_W - 80, tx + facing * 55));
+      P.y = ty;
+      P.facing = -facing;
+      vfxList.push({ type: "cross_slash", x: tx, y: ty - 24, color: "#4ade80", t: 0.36, maxT: 0.36 });
+    } else { // Samurai: Iaido Lightning Flash Line
+      P.x = Math.max(80, Math.min(WORLD_W - 80, tx + facing * 65));
+      vfxList.push({ type: "iaido_line", sx, sy: sy - 24, tx: P.x, ty: ty - 24, t: 0.34, maxT: 0.34 });
+      flashT = 0.08;
+    }
+  } else if (idx === 2) {
+    // Skill 2 (AoE)
+    shakeT = 0.25;
+    if (cls === 0) { // Knight: Judgment Spin Whirlwind
+      vfxList.push({ type: "whirlwind", x: sx, y: sy - 16, color: "#facc15", r: 190, t: 0.48, maxT: 0.48 });
+    } else if (cls === 1) { // Mage: Astral Nova Expanding Rune Ring
+      vfxList.push({ type: "nova_ring", x: sx, y: sy - 10, color: "#38bdf8", r: 230, t: 0.52, maxT: 0.52 });
+    } else if (cls === 2) { // Ninja: Blade Tempest Orbiting Kunai
+      vfxList.push({ type: "kunai_storm", x: sx, y: sy - 18, r: 185, t: 0.55, maxT: 0.55 });
+    } else { // Samurai: Cherry Blossom Petal Tornado
+      vfxList.push({ type: "sakura_storm", x: sx, y: sy - 18, r: 200, t: 0.6, maxT: 0.6 });
+    }
+  } else if (idx === 3) {
+    // Ultimate [R]
+    shakeT = 0.48;
+    flashT = 0.14;
+    if (cls === 0) { // Knight: Aegis Cataclysm Giant Golden Greatsword Slam
+      vfxList.push({ type: "giant_sword", x: tx, y: ty, t: 0.72, maxT: 0.72 });
+    } else if (cls === 1) { // Mage: Meteor Apocalypse
+      for (let k = 0; k < 4; k++) {
+        vfxList.push({ type: "meteor_fall", x: tx + (k - 1.5) * 65, y: ty + (k % 2) * 35, delay: k * 0.08, t: 0.68, maxT: 0.68 });
+      }
+    } else if (cls === 2) { // Ninja: Phantom Execution Multi-Slash Dome
+      vfxList.push({ type: "phantom_dome", x: tx, y: ty - 20, t: 0.68, maxT: 0.68 });
+    } else { // Samurai: Dragon Ascension Spirit Dragon Spiral
+      vfxList.push({ type: "spirit_dragon", x: tx, y: ty, t: 0.75, maxT: 0.75 });
+    }
+  }
+}
+
+function handleMonsterDeath(mon) {
+  mon.dead = true;
+  mon.resp = 5.0;
+  const t = MOB_TYPES[mon.kind];
+  spawnParticles(mon.x, mon.y - 25, t.color, 24, 220);
+
+  lootDrops.push({ type: "gold", val: t.gold, x: mon.x - 16, y: mon.y, bob: 0 });
+  if (t.boss || Math.random() < 0.45) {
+    lootDrops.push({ type: "pot", val: 1, x: mon.x + 18, y: mon.y + 4, bob: 1.5 });
+  }
+
+  P.exp += t.exp;
+  P.cp += t.exp;
+  addFloat(P.x, P.y - 88, `+${t.exp} EXP`, "#4ade80", 14);
+
+  if (P.cp >= P.rank * 180 && P.rank < 10) {
+    P.cp = 0; P.rank++; recalc();
+    addChat(`<span style="color:#38bdf8">[Rank] Class Rank UP -> Rank ${P.rank}!</span>`);
+  }
+
+  const q = QUESTS[P.qIdx];
+  if (q && q.kind === mon.kind) {
+    P.qProg++;
+    if (P.qProg >= q.goal) {
+      P.gold += q.gold; P.exp += q.exp; P.qProg = 0;
+      if (!P.titles.includes(q.titleRew)) { P.titles.push(q.titleRew); P.title = q.titleRew; }
+      addChat(`<span style="color:#facc15">[Quest] สำเร็จ "${q.title}"! +${q.gold}G & ฉายา [${q.titleRew}]</span>`);
+    }
+  }
+
+  while (P.exp >= P.nextExp) {
+    P.exp -= P.nextExp; P.lvl++; P.statPts += 3; P.nextExp = Math.round(P.nextExp * 1.38);
+    recalc(); P.hp = P.maxHp; P.mp = P.maxMp;
+    playSfx("levelup");
+    vfxList.push({ type: "levelup", x: P.x, y: P.y, t: 0.85, maxT: 0.85 });
+    addFloat(P.x, P.y - 115, `LEVEL UP! Lv.${P.lvl}`, "#38bdf8", 19);
+  }
+  saveGame();
+}
+
+function jump() { if (P.z <= 0) P.vz = 560; }
+function cycleClass() { P.cls = (P.cls + 1) % CLASSES.length; recalc(); updateSkillLabels(); saveGame(); }
+function nextRoom(dir = 1) {
+  P.room = (P.room + dir + ROOMS.length) % ROOMS.length;
+  spawnRoom(dir > 0 ? "left" : "right");
+  addChat(`<span style="color:#94a3b8">[Warp] เดินทางสู่ ${ROOMS[P.room].title}</span>`);
+}
+function toggleAuto() {
+  autoAttack = !autoAttack;
+  const b = document.getElementById("auto-btn");
+  b.textContent = autoAttack ? "🤖 Auto ON [T]" : "🤖 Auto [T]";
+  b.classList.toggle("active", autoAttack);
+}
+function usePotion() {
+  const idx = P.inv.findIndex(it => it.type === "consumable");
+  if (idx >= 0) {
+    const it = P.inv[idx];
+    if (it.heal > 0 && P.hp < P.maxHp) {
+      P.hp = Math.min(P.maxHp, P.hp + it.heal);
+      addFloat(P.x, P.y - 78, `+${it.heal} HP`, "#4ade80", 15);
+    } else if (it.mp > 0 && P.mp < P.maxMp) {
+      P.mp = Math.min(P.maxMp, P.mp + it.mp);
+      addFloat(P.x, P.y - 78, `+${it.mp} MP`, "#38bdf8", 15);
+    } else return;
+    it.qty--; if (it.qty <= 0) P.inv.splice(idx, 1);
+    playSfx("coin"); saveGame();
+  }
+}
+function updateSkillLabels() {
+  const sk = CLASSES[P.cls].skills;
+  for (let i = 0; i < 4; i++) document.getElementById("sk" + i).textContent = sk[i];
+}
+
+// ============================================================================
+// 7. MODALS, PORTRAIT RENDERER & CHAT
+// ============================================================================
+function drawPortrait() {
+  const pCv = document.getElementById("portrait-cv");
+  if (!pCv) return;
+  const g = pCv.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, 21, 21);
+  const c = CLASSES[P.cls];
+  // Chibi Head Portrait (Matching Top-Left Icon in Reference Image)
+  px(g, 4, 2, 13, 15, "#0f172a");
+  px(g, 5, 3, 11, 13, c.hair);
+  px(g, 6, 7, 9, 8, "#f3c69f");
+  px(g, 5, 4, 11, 4, c.hair);
+  px(g, 7, 6, 2, 2, c.hair);
+  px(g, 12, 6, 2, 2, c.hair);
+  px(g, 7, 9, 2, 3, "#0f172a");
+  px(g, 12, 9, 2, 3, "#0f172a");
+  px(g, 7, 9, 1, 1, "#fff");
+  px(g, 12, 9, 1, 1, "#fff");
+  px(g, 6, 16, 9, 4, c.color);
+}
+
+function toggleModal(which) {
+  ["bag", "shop", "stats", "quest"].forEach(k => {
+    const el = document.getElementById("modal-" + k);
+    if (k !== which) { el.style.display = "none"; return; }
+    el.style.display = el.style.display === "block" ? "none" : "block";
+    if (el.style.display === "block") renderModal(k);
+  });
+}
+
+function renderModal(k) {
+  const el = document.getElementById("modal-" + k);
+  if (k === "bag") {
+    el.innerHTML = `<h3>🎒 Bag & Blacksmith Forge <button class="btn" onclick="toggleModal('bag')">X</button></h3>
+      <div class="equip-box">
+        <div>⚔️ อาวุธ: <b>+${P.wPlus}</b> (+${P.wAtk} ATK)</div>
+        <div>🛡️ เกราะ: <b>+${P.aPlus}</b> (+${P.aHp} HP)</div>
+        <div>🐉 สัตว์เลี้ยง: <b>${P.pet}</b></div>
+        <div>🎖️ ฉายา: <b>${P.title}</b></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="btn active" style="flex:1" onclick="forge('w')">🔨 ตีบวกอาวุธ (${40+P.wPlus*35}G)</button>
+        <button class="btn active" style="flex:1" onclick="forge('a')">🔨 ตีบวกเกราะ (${40+P.aPlus*35}G)</button>
+      </div>` + P.inv.map((it, i) => `<div class="item-row"><span>${it.name} <b>x${it.qty||1}</b></span><button class="btn" onclick="useInv(${i})">สวมใส่/ใช้</button></div>`).join("");
+  } else if (k === "shop") {
+    el.innerHTML = `<h3>🛒 Battleon Shop (ทอง: <span style="color:#facc15">${P.gold}G</span>) <button class="btn" onclick="toggleModal('shop')">X</button></h3>` +
+      SHOP.map((it, i) => `<div class="item-row"><span>${it.name} <b style="color:#facc15">(${it.price}G)</b></span><button class="btn green" onclick="buyShop(${i})">ซื้อ</button></div>`).join("");
+  } else if (k === "stats") {
+    el.innerHTML = `<h3>📊 Stats & Titles (แต้ม: <span style="color:#4ade80">${P.statPts}</span>) <button class="btn" onclick="toggleModal('stats')">X</button></h3>
+      <div style="margin-bottom:8px;">STR:${P.stats.str} | INT:${P.stats.int} | AGI:${P.stats.agi} | VIT:${P.stats.vit}</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        ${["str","int","agi","vit"].map(s => `<button class="btn" style="flex:1" onclick="addStat('${s}')">+${s.toUpperCase()}</button>`).join("")}
+      </div>
+      <div style="margin-bottom:6px;color:#94a3b8;">เลือกฉายา:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">${P.titles.map(t => `<button class="btn ${P.title===t?'active':''}" onclick="P.title='${t}';saveGame();renderModal('stats')">${t}</button>`).join("")}</div>`;
+  } else if (k === "quest") {
+    el.innerHTML = `<h3>📜 Quest Board <button class="btn" onclick="toggleModal('quest')">X</button></h3>` +
+      QUESTS.map((q, i) => `<div class="item-row">
+        <div><b>${q.title}</b><div style="font-size:10px;color:#94a3b8;">${q.desc} (${q.gold}G + [${q.titleRew}])</div></div>
+        <button class="btn ${i===P.qIdx?'active':''}" onclick="P.qIdx=${i};P.qProg=0;renderModal('quest')">${i===P.qIdx?P.qProg+"/"+q.goal:"รับเควส"}</button>
+      </div>`).join("");
+  }
+}
+
+function forge(slot) {
+  const cur = slot === "w" ? P.wPlus : P.aPlus;
+  const cost = 40 + cur * 35;
+  if (P.gold < cost || cur >= 10) return;
+  P.gold -= cost;
+  if (slot === "w") P.wPlus++; else P.aPlus++;
+  recalc(); playSfx("levelup"); saveGame(); renderModal("bag");
+}
+function buyShop(i) {
+  const it = SHOP[i];
+  if (P.gold < it.price) return;
+  P.gold -= it.price;
+  const ex = P.inv.find(x => x.id === it.id);
+  if (ex) ex.qty = (ex.qty || 1) + 1;
+  else P.inv.push({ ...it, qty: 1 });
+  playSfx("coin"); saveGame(); renderModal("shop");
+}
+function useInv(i) {
+  const it = P.inv[i];
+  if (!it) return;
+  if (it.type === "consumable") { usePotion(); renderModal("bag"); return; }
+  if (it.type === "weapon") { P.wAtk = it.atk; P.wTier = it.tier || 1; }
+  if (it.type === "armor") { P.aHp = it.hp; P.aAtk = it.atk; P.aTier = it.tier || 1; }
+  if (it.type === "pet") P.pet = it.pet;
+  recalc(); playSfx("coin"); saveGame(); renderModal("bag");
+}
+function addStat(s) { if (P.statPts > 0) { P.statPts--; P.stats[s]++; recalc(); saveGame(); renderModal("stats"); } }
+function sendChat() {
+  const inp = document.getElementById("chat-in");
+  const txt = inp.value.trim(); if (!txt) return;
+  if (txt === "/dance") { P.emote = "♪ DANCE!"; P.emoteT = 3.0; }
+  if (txt === "/gg") { P.emote = "★ GG! ★"; P.emoteT = 2.5; }
+  if (txt === "/sit") { P.emote = "zzz Resting..."; P.emoteT = 4.0; }
+  addChat(`<span style="color:#38bdf8">[${ROOMS[P.room].title}]</span> <b>${P.name}:</b> ${txt}`);
+  inp.value = "";
+}
+
+// ============================================================================
+// 8. CANVAS RESIZE, TOUCH JOYSTICK & INPUT CONTROLS
+// ============================================================================
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+function resizeCanvas() {
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  ctx.imageSmoothingEnabled = false;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+// Touch Virtual Joystick
+const joyZone = document.getElementById("joy-zone"), joyKnob = document.getElementById("joy-knob");
+let joyVec = { x: 0, y: 0 }, joyActive = false;
+function handleJoy(e) {
+  const touch = e.touches ? e.touches[0] : e;
+  const rect = joyZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  let dx = touch.clientX - cx, dy = touch.clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  const maxR = 36;
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+  moveTarget = null;
+}
+joyZone.addEventListener("touchstart", e => { e.preventDefault(); joyActive = true; handleJoy(e); });
+joyZone.addEventListener("touchmove", e => { e.preventDefault(); if (joyActive) handleJoy(e); });
+joyZone.addEventListener("touchend", () => { joyActive = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = "translate(0px,0px)"; });
+
+cv.addEventListener("mousedown", e => {
+  if (!started) return;
+  const wx = e.clientX + (cam.x - cv.width / 2);
+  const wy = e.clientY + (cam.y - cv.height / 2);
+
+  // Check Monster Click in World Coordinates
+  const hitIdx = monsters.findIndex(m => !m.dead && Math.hypot(wx - m.x, wy - (m.y - 25)) < 68);
+  if (hitIdx >= 0) { targetIdx = hitIdx; return; }
+
+  moveTarget = {
+    x: Math.max(80, Math.min(WORLD_W - 80, wx)),
+    y: Math.max(80, Math.min(WORLD_H - 80, wy))
+  };
+});
+
+window.addEventListener("keydown", e => {
+  if (document.activeElement.tagName === "INPUT") return;
+  keys[e.code] = true;
+  if (e.code === "KeyJ") castSkill(0);
+  if (e.code === "KeyK") castSkill(1);
+  if (e.code === "KeyL") castSkill(2);
+  if (e.code === "KeyR") castSkill(3);
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight") dash();
+  if (e.code === "Tab") { e.preventDefault(); cycleTarget(); }
+  if (e.code === "Space") { e.preventDefault(); jump(); }
+  if (e.code === "KeyQ") cycleClass();
+  if (e.code === "KeyH") usePotion();
+  if (e.code === "KeyT") toggleAuto();
+  if (e.code === "KeyB") toggleModal("bag");
+  if (e.code === "KeyV") toggleModal("shop");
+  if (e.code === "KeyC") toggleModal("stats");
+  if (e.code === "KeyN") toggleModal("quest");
+});
+window.addEventListener("keyup", e => keys[e.code] = false);
+
+// ============================================================================
+// 9. OPEN-WORLD UPDATE LOOP & COLLISION
+// ============================================================================
+function canMoveTo(nx, ny) {
+  if (nx < 75 || nx > WORLD_W - 75 || ny < 75 || ny > WORLD_H - 75) return false;
+  for (let i = 0; i < worldObstacles.length; i++) {
+    const o = worldObstacles[i];
+    if (nx > o.x && nx < o.x + o.w && ny > o.y && ny < o.y + o.h) return false;
+  }
+  return true;
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (hitStopT > 0) hitStopT -= dt;
+  else if (started) update(dt, now * 0.001);
+  draw(now * 0.001);
+  requestAnimationFrame(loop);
+}
+
+function update(dt, elapsed) {
+  const spd = CLASSES[P.cls].spd * (1 + P.stats.agi * 0.015);
+  let vx = joyVec.x, vy = joyVec.y;
+
+  if (keys["KeyA"] || keys["ArrowLeft"]) { vx = -1; moveTarget = null; }
+  if (keys["KeyD"] || keys["ArrowRight"]) { vx = 1; moveTarget = null; }
+  if (keys["KeyW"] || keys["ArrowUp"]) { vy = -1; moveTarget = null; }
+  if (keys["KeyS"] || keys["ArrowDown"]) { vy = 1; moveTarget = null; }
+
+  if (moveTarget) {
+    const dx = moveTarget.x - P.x, dy = moveTarget.y - P.y, d = Math.hypot(dx, dy);
+    if (d > 8) { vx = dx / d; vy = dy / d; }
+    else moveTarget = null;
+  }
+
+  const mag = Math.hypot(vx, vy);
+  if (mag > 0.05) {
+    const nx = P.x + (vx / Math.max(1, mag)) * spd * dt;
+    const ny = P.y + (vy / Math.max(1, mag)) * spd * dt;
+    if (canMoveTo(nx, P.y)) P.x = nx;
+    if (canMoveTo(P.x, ny)) P.y = ny;
+
+    if (Math.abs(vx) > Math.abs(vy)) {
+      P.dir = vx >= 0 ? "right" : "left";
+      P.facing = vx >= 0 ? 1 : -1;
+    } else {
+      P.dir = vy >= 0 ? "down" : "up";
+    }
+    P.walkAnim += dt * 12;
+  }
+
+  // West/East Edge Portals on the 3200x2200 Open World
+  if (warpCooldown > 0) warpCooldown -= dt;
+  if (P.x <= 115 && Math.abs(P.y - 1120) < 160 && warpCooldown <= 0) { warpCooldown = 0.9; nextRoom(-1); return; }
+  if (P.x >= WORLD_W - 115 && Math.abs(P.y - 1120) < 160 && warpCooldown <= 0) { warpCooldown = 0.9; nextRoom(1); return; }
+
+  if (P.z > 0 || P.vz > 0) { P.vz -= 1650 * dt; P.z = Math.max(0, P.z + P.vz * dt); }
+  P.cds = P.cds.map(c => Math.max(0, c - dt));
+  P.dashCd = Math.max(0, P.dashCd - dt);
+  P.invulnT = Math.max(0, P.invulnT - dt);
+  P.mp = Math.min(P.maxMp, P.mp + (5.0 + P.stats.int * 0.45) * dt);
+  if (P.slashT > 0) P.slashT -= dt;
+  if (P.emoteT > 0) P.emoteT -= dt;
+  if (P.hurtT > 0) P.hurtT -= dt;
+  if (shakeT > 0) shakeT -= dt;
+  if (flashT > 0) flashT -= dt;
+  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) comboCount = 0; }
+
+  // Smooth Camera Follow clamped inside 3200x2200 World
+  const halfW = cv.width / 2, halfH = cv.height / 2;
+  const targetCamX = Math.max(halfW, Math.min(WORLD_W - halfW, P.x));
+  const targetCamY = Math.max(halfH, Math.min(WORLD_H - halfH, P.y));
+  cam.x += (targetCamX - cam.x) * Math.min(1, dt * 8.5);
+  cam.y += (targetCamY - cam.y) * Math.min(1, dt * 8.5);
+
+  // Auto-Attack Nearest Monster
+  if (autoAttack) {
+    let m = monsters[targetIdx];
+    if (!m || m.dead) { cycleTarget(); m = monsters[targetIdx]; }
+    if (m && !m.dead) {
+      const d = Math.hypot(m.x - P.x, m.y - P.y);
+      const r = P.cls === 1 ? 400 : 155;
+      if (d > r) {
+        const ax = P.x + ((m.x - P.x) / d) * spd * dt;
+        const ay = P.y + ((m.y - P.y) / d) * spd * dt;
+        if (canMoveTo(ax, P.y)) P.x = ax;
+        if (canMoveTo(P.x, ay)) P.y = ay;
+        P.facing = m.x >= P.x ? 1 : -1;
+        P.walkAnim += dt * 12;
+      } else if (P.cds[0] <= 0) castSkill(0);
+    }
+  }
+
+  // Update 10 Chibi Online Peers
+  onlinePeers.forEach(bot => {
+    if (bot.slashT > 0) bot.slashT -= dt;
+    if (bot.chatT > 0) bot.chatT -= dt;
+    bot.atkCd -= dt;
+    bot.aiTimer -= dt;
+
+    // Look for monster within 380px
+    const nearMon = monsters.find(m => !m.dead && Math.hypot(m.x - bot.x, m.y - bot.y) < 380);
+    if (nearMon) {
+      const d = Math.hypot(nearMon.x - bot.x, nearMon.y - bot.y);
+      if (d > 110) {
+        bot.x += ((nearMon.x - bot.x) / d) * 155 * dt;
+        bot.y += ((nearMon.y - bot.y) / d) * 155 * dt;
+        bot.facing = nearMon.x >= bot.x ? 1 : -1;
+        bot.walkAnim += dt * 10;
+      } else if (bot.atkCd <= 0) {
+        bot.atkCd = 1.8;
+        bot.slashT = 0.28;
+        const dmg = 9 + bot.lvl;
+        nearMon.hp = Math.max(1, nearMon.hp - dmg);
+        vfxList.push({ type: "crescent_slash", x: bot.x + bot.facing * 35, y: bot.y - 24, facing: bot.facing, color: CLASSES[bot.cls].trim, core: "#fff", t: 0.22, maxT: 0.22 });
+        addFloat(nearMon.x + 14, nearMon.y - 52, `${dmg}`, "#93c5fd", 11);
+      }
+    } else {
+      if (bot.aiTimer <= 0) {
+        bot.aiTimer = 2.2 + Math.random() * 3.5;
+        bot.tx = Math.max(200, Math.min(WORLD_W - 200, bot.x + (Math.random() - 0.5) * 480));
+        bot.ty = Math.max(200, Math.min(WORLD_H - 200, bot.y + (Math.random() - 0.5) * 420));
+        if (Math.random() < 0.28) {
+          bot.chat = PEER_CHATS[Math.floor(Math.random() * PEER_CHATS.length)];
+          bot.chatT = 3.2;
+        }
+      }
+      if (bot.tx) {
+        const dx = bot.tx - bot.x, dy = bot.ty - bot.y, d = Math.hypot(dx, dy);
+        if (d > 12) {
+          bot.x += (dx / d) * 115 * dt;
+          bot.y += (dy / d) * 115 * dt;
+          bot.facing = dx >= 0 ? 1 : -1;
+          bot.dir = Math.abs(dx) > Math.abs(dy) ? (dx >= 0 ? "right" : "left") : (dy >= 0 ? "down" : "up");
+          bot.walkAnim += dt * 9;
+        }
+      }
+    }
+  });
+
+  // Monsters AI
+  monsters.forEach(m => {
+    const t = MOB_TYPES[m.kind];
+    if (m.dead) {
+      m.resp -= dt;
+      if (m.resp <= 0) { m.dead = false; m.hp = m.maxHp; m.x = m.homeX; m.y = m.homeY; updateBossHud(); }
+      return;
+    }
+    if (m.hurtT > 0) m.hurtT -= dt;
+    const d = Math.hypot(P.x - m.x, P.y - m.y);
+    if (d < 460 && d > 82) {
+      const mSpd = t.boss ? 82 : 98;
+      m.x += ((P.x - m.x) / d) * mSpd * dt;
+      m.y += ((P.y - m.y) / d) * mSpd * dt;
+      m.facing = P.x >= m.x ? 1 : -1;
+    } else if (d <= 82) {
+      m.atkCd -= dt;
+      if (m.atkCd <= 0) {
+        m.atkCd = 1.45;
+        if (P.invulnT <= 0) {
+          P.hp = Math.max(0, P.hp - t.atk);
+          P.hurtT = 0.2;
+          addFloat(P.x, P.y - 75, `-${t.atk}`, "#fb7185", 15);
+          if (P.hp <= 0) {
+            P.hp = P.maxHp; P.mp = P.maxMp; P.x = 1520; P.y = 1120; comboCount = 0;
+            addFloat(P.x, P.y - 98, "RESPAWNED!", "#fb923c", 17);
+          }
+        } else addFloat(P.x, P.y - 75, "DODGE!", "#38bdf8", 14);
+      }
+    }
+  });
+  updateBossHud();
+
+  // Loot Drops Pickup
+  for (let i = lootDrops.length - 1; i >= 0; i--) {
+    const l = lootDrops[i];
+    l.bob += dt * 5;
+    const d = Math.hypot(P.x - l.x, P.y - l.y);
+    if (d < 165) { l.x += ((P.x - l.x) / d) * 340 * dt; l.y += ((P.y - l.y) / d) * 340 * dt; }
+    if (d < 36) {
+      if (l.type === "gold") { P.gold += l.val; addFloat(P.x, P.y - 78, `+${l.val}G`, "#facc15", 14); }
+      else {
+        const ex = P.inv.find(x => x.id === "pot");
+        if (ex) ex.qty++; else P.inv.push({ id: "pot", name: "Health Potion (+110 HP)", type: "consumable", heal: 110, mp: 0, qty: 1 });
+        addFloat(P.x, P.y - 78, `+1 Potion`, "#4ade80", 14);
+      }
+      playSfx("coin"); lootDrops.splice(i, 1); saveGame();
+    }
+  }
+
+  vfxList.forEach(v => v.t -= dt); vfxList = vfxList.filter(v => v.t > 0);
+  afterimages.forEach(a => a.t -= dt); afterimages = afterimages.filter(a => a.t > 0);
+  particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 360 * dt; pt.t -= dt; });
+  particles = particles.filter(pt => pt.t > 0);
+  floatTexts.forEach(f => { f.y -= 48 * dt; f.t -= dt; });
+  floatTexts = floatTexts.filter(f => f.t > 0);
+
+  // HUD Sync
+  const c = CLASSES[P.cls];
+  document.getElementById("p-lvl-badge").textContent = P.lvl;
+  document.getElementById("p-name-tag").textContent = `[${P.title}] ${P.name}`;
+  document.getElementById("hp-fill").style.width = `${(P.hp / P.maxHp) * 100}%`;
+  document.getElementById("hp-txt").textContent = `${P.hp}/${P.maxHp}`;
+  document.getElementById("mp-fill").style.width = `${(P.mp / P.maxMp) * 100}%`;
+  document.getElementById("mp-txt").textContent = `${Math.floor(P.mp)}/${P.maxMp}`;
+  document.getElementById("exp-fill").style.width = `${(P.exp / P.nextExp) * 100}%`;
+  document.getElementById("coord-txt").textContent = `X: ${Math.round(P.x)} Y: ${Math.round(P.y)}`;
+  document.getElementById("stats-bar").textContent =
+    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • Pet: ${P.pet}`;
+
+  const cdMax = [0.38, 2.4, 4.8, 9.5];
+  for (let i = 0; i < 4; i++) document.getElementById("cd-" + i).style.height = `${(P.cds[i] / cdMax[i]) * 100}%`;
+  document.getElementById("cd-dash").style.height = `${(P.dashCd / 2.0) * 100}%`;
+
+  const cb = document.getElementById("combo-box");
+  if (comboCount >= 2) { cb.style.display = "block"; document.getElementById("combo-num").textContent = comboCount; }
+  else cb.style.display = "none";
+}
+
+// ============================================================================
+// 10. TOP-DOWN CHIBI PIXEL RENDERER (WITH BLACK OUTLINES & ANIME SKILL VFX)
+// ============================================================================
+function drawChibiCharacter(ent, elapsed, isMain = false) {
+  const c = CLASSES[ent.cls];
+  const scale = 3.2; // Chunky crisp pixel scale matching reference screenshot
+  const py = ent.y - (ent.z || 0);
+  const walkBob = Math.abs(Math.sin(ent.walkAnim || 0)) * 3.5;
+  const legStep = Math.sin(ent.walkAnim || 0) * 3.5;
+  const isSit = ent.emote === "zzz Resting..." && ent.emoteT > 0;
+  const isDance = ent.emote === "♪ DANCE!" && ent.emoteT > 0;
+  const hairCol = ent.hair || c.hair;
+
+  ctx.save();
+  // Ground Oval Shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+  ctx.beginPath(); ctx.ellipse(ent.x, ent.y + 4, 21, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Forge Weapon Aura
+  if ((ent.wPlus || 0) >= 4) {
+    ctx.fillStyle = ent.wPlus >= 8 ? "rgba(244,63,94,0.32)" : "rgba(56,189,248,0.28)";
+    ctx.beginPath(); ctx.ellipse(ent.x, ent.y + 4, 30 + Math.sin(elapsed * 6) * 3, 9, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.translate(Math.round(ent.x), Math.round(py - (isSit ? -8 : walkBob)));
+  if (ent.hurtT > 0) ctx.filter = "brightness(2.5)";
+
+  ctx.save();
+  ctx.scale(ent.facing * scale, scale);
+
+  // Flowing Pixel Cape
+  const sway = Math.sin(elapsed * 6 + (ent.walkAnim || 0)) * 1.5;
+  px(ctx, -6 - sway, -13, 4, 10, "#0f172a");
+  px(ctx, -5 - sway, -12, 3, 8, c.color);
+
+  // Chibi Boots / Feet with black pixel outline
+  if (!isSit) {
+    px(ctx, -4 + legStep * 0.4, -5, 3, 5, "#0f172a");
+    px(ctx, -3 + legStep * 0.4, -4, 2, 3, "#475569");
+    px(ctx, 1 - legStep * 0.4, -5, 3, 5, "#0f172a");
+    px(ctx, 2 - legStep * 0.4, -4, 2, 3, "#334155");
+  }
+
+  // Chibi Tunic / Armor Torso (Black 1px outline)
+  px(ctx, -5, -13, 10, 9, "#0f172a");
+  px(ctx, -4, -12, 8, 7, c.color);
+  px(ctx, -2, -11, 4, 4, c.trim);
+
+  // Big Chibi Head (Black 1px pixel outline + Big Anime Pixel Eyes)
+  const headY = isDance ? -23 + Math.sin(elapsed * 14) * 1.5 : -22;
+  px(ctx, -5, headY, 10, 10, "#0f172a"); // Head outer border
+  px(ctx, -4, headY + 1, 8, 8, "#f3c69f"); // Skin face
+  // Hair Bangs
+  px(ctx, -4, headY + 1, 8, 3, hairCol);
+  px(ctx, -4, headY + 3, 2, 3, hairCol);
+  px(ctx, 3, headY + 3, 1, 2, hairCol);
+  // Expressive Chibi Eyes (when not facing Up)
+  if (ent.dir !== "up") {
+    px(ctx, -1, headY + 5, 2, 2, "#0f172a");
+    px(ctx, 2, headY + 5, 2, 2, "#0f172a");
+    px(ctx, -1, headY + 5, 1, 1, "#fff");
+    px(ctx, 2, headY + 5, 1, 1, "#fff");
+  } else {
+    px(ctx, -4, headY + 1, 8, 8, hairCol); // Back of hair when walking UP
+  }
+
+  // Class / Peer Hats & Helmets
+  if (ent.hat === "wizard" || (!ent.hat && ent.cls === 1)) {
+    px(ctx, -7, headY, 14, 2, "#0f172a");
+    px(ctx, -6, headY, 12, 1, "#64748b");
+    px(ctx, -4, headY - 3, 8, 3, "#0f172a");
+    px(ctx, -3, headY - 2, 6, 2, "#475569");
+    px(ctx, -2, headY - 5, 4, 2, "#0f172a");
+  } else if (ent.hat === "helm" || (!ent.hat && ent.cls === 0)) {
+    px(ctx, -5, headY - 1, 10, 3, "#0f172a");
+    px(ctx, -4, headY, 8, 2, c.trim);
+  } else if (ent.hat === "ribbon") {
+    px(ctx, -3, headY - 2, 6, 2, "#f43f5e");
+  } else if (!ent.hat && ent.cls === 2) {
+    px(ctx, -4, headY + 1, 8, 3, "#1e293b");
+    px(ctx, -4, headY + 2, 8, 1, c.trim);
+  } else if (!ent.hat && ent.cls === 3) {
+    px(ctx, -3, headY - 3, 1, 3, c.trim);
+    px(ctx, 2, headY - 3, 1, 3, c.trim);
+  }
+
+  // Left-Hand Shield (for Knight/Ninja/Peers like reference image)
+  if (c.shield) {
+    px(ctx, -7, -11, 4, 6, "#0f172a");
+    px(ctx, -6, -10, 2, 4, ent.cls === 0 ? "#dc2626" : "#22c55e");
+  }
+
+  // Right-Hand Pixel Weapon + Swing Animation
+  const swingAng = ent.slashT > 0 ? 1.35 : (isDance ? Math.sin(elapsed * 12) * 0.9 : -0.35);
+  ctx.save();
+  ctx.translate(4, -9);
+  ctx.rotate(swingAng);
+  const wCol = (ent.wPlus || 0) >= 7 ? "#f43f5e" : ((ent.wPlus || 0) >= 3 ? "#38bdf8" : "#93c5fd");
+  if (c.wType === "staff") {
+    px(ctx, 0, -14, 2, 18, "#0f172a");
+    px(ctx, 0, -13, 1, 16, "#b45309");
+    px(ctx, -1, -16, 4, 4, "#0f172a");
+    px(ctx, 0, -15, 2, 2, "#facc15");
+  } else {
+    px(ctx, -2, -2, 6, 2, "#0f172a");
+    px(ctx, -1, -15, 4, 13, "#0f172a");
+    px(ctx, 0, -14, 2, 11, wCol);
+    px(ctx, 0, -14, 1, 11, "#fff");
+  }
+  ctx.restore();
+  ctx.restore();
+  ctx.filter = "none";
+
+  // Flying Pixel Pet
+  if (ent.pet && ent.pet !== "None") {
+    const petX = -ent.facing * 36;
+    const petY = -52 + Math.sin(elapsed * 6) * 5;
+    const pCol = ent.pet === "Shadow Wisp" ? "#a855f7" : "#f97316";
+    ctx.save();
+    ctx.translate(petX, petY);
+    ctx.scale(ent.facing * 2.5, 2.5);
+    px(ctx, -4, -4, 8, 8, "#0f172a");
+    px(ctx, -3, -3, 6, 6, pCol);
+    px(ctx, 1, -2, 1, 1, "#fef08a");
+    ctx.restore();
+  }
+
+  // Crisp Pixel Name & Guild Tag (Matching Reference Style: Davro [EskimoBros])
+  ctx.textAlign = "center";
+  const label = isMain ? `${ent.name}` : `${ent.name}`;
+  ctx.font = "bold 13px 'Kanit', sans-serif";
+  ctx.fillStyle = "#000"; ctx.fillText(label, 1, -82);
+  ctx.fillStyle = isMain ? "#fef08a" : (ent.guild ? "#facc15" : "#ffffff");
+  ctx.fillText(label, 0, -83);
+
+  if (ent.guild) {
+    ctx.font = "bold 10px 'Kanit', sans-serif";
+    ctx.fillStyle = "#000"; ctx.fillText(ent.guild, 1, -71);
+    ctx.fillStyle = "#cbd5e1"; ctx.fillText(ent.guild, 0, -72);
+  }
+
+  // Speech / Emote Bubble
+  const bubble = ent.emoteT > 0 ? ent.emote : (ent.chatT > 0 ? ent.chat : "");
+  if (bubble) {
+    ctx.font = "bold 11px 'Kanit', sans-serif";
+    const tw = ctx.measureText(bubble).width + 14;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+    ctx.fillRect(-tw / 2, -112, tw, 20);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(-tw / 2, -112, tw, 20);
+    ctx.fillStyle = "#fff"; ctx.fillText(bubble, 0, -98);
+  }
+  ctx.restore();
+}
+
+function drawMonster(m, i, elapsed) {
+  const t = MOB_TYPES[m.kind];
+  const s = t.scale;
+  const bounce = Math.sin(elapsed * 5 + m.phase) * 3;
+
+  ctx.save();
+  if (i === targetIdx) {
+    ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(m.x, m.y + 5, 16 * s, 9, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.36)";
+  ctx.beginPath(); ctx.ellipse(m.x, m.y + 5, 12 * s, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.translate(Math.round(m.x), Math.round(m.y));
+  if (m.hurtT > 0) ctx.filter = "brightness(2.8)";
+
+  ctx.save();
+  ctx.scale(s, s);
+  if (t.kind === "slime") {
+    const sq = Math.round(Math.sin(elapsed * 6 + m.phase) * 1.5);
+    px(ctx, -7 - sq, -11 + sq, 14 + sq * 2, 11 - sq, "#0f172a");
+    px(ctx, -6 - sq, -10 + sq, 12 + sq * 2, 9 - sq, t.color);
+    px(ctx, -4, -8 + sq, 4, 2, "#fff");
+    px(ctx, -3, -5 + sq, 2, 2, "#0f172a");
+    px(ctx, 2, -5 + sq, 2, 2, "#0f172a");
+  } else if (t.kind === "lord") {
+    px(ctx, -6, -20 + bounce * 0.3, 12, 18, "#0f172a");
+    px(ctx, -5, -19 + bounce * 0.3, 10, 14, t.dark);
+    px(ctx, -4, -25 + bounce * 0.3, 8, 6, t.color);
+    px(ctx, -2, -23 + bounce * 0.3, 1, 1, "#fef08a");
+    px(ctx, 2, -23 + bounce * 0.3, 1, 1, "#fef08a");
+    px(ctx, -8, -18, 2, 15, "#f43f5e");
+  } else if (t.kind === "golem") {
+    px(ctx, -9, -22 + bounce * 0.3, 18, 20, "#0f172a");
+    px(ctx, -8, -21 + bounce * 0.3, 16, 18, "#44403c");
+    px(ctx, -4, -15 + bounce * 0.3, 8, 6, t.color);
+    px(ctx, -12, -18, 3, 14, "#1c1917");
+    px(ctx, 9, -18, 3, 14, "#1c1917");
+  } else {
+    const flap = Math.round(Math.sin(elapsed * 7) * 4);
+    px(ctx, -18, -24 + flap, 10, 6, t.dark);
+    px(ctx, 8, -24 + flap, 10, 6, t.dark);
+    px(ctx, -8, -26 + bounce * 0.4, 16, 22, "#0f172a");
+    px(ctx, -7, -25 + bounce * 0.4, 14, 20, t.color);
+    px(ctx, -5, -32 + bounce * 0.4, 10, 7, t.dark);
+    px(ctx, -3, -30 + bounce * 0.4, 2, 2, "#facc15");
+    px(ctx, 2, -30 + bounce * 0.4, 2, 2, "#facc15");
+  }
+  ctx.restore();
+  ctx.filter = "none";
+
+  const topY = -28 * s;
+  ctx.textAlign = "center";
+  ctx.font = "bold 12px 'Kanit', sans-serif";
+  ctx.fillStyle = "#000"; ctx.fillText(t.name, 1, topY - 11);
+  ctx.fillStyle = t.boss ? "#fda4af" : "#fff"; ctx.fillText(t.name, 0, topY - 12);
+  ctx.fillStyle = "#090d16"; ctx.fillRect(-32, topY - 8, 64, 7);
+  ctx.fillStyle = "#ef4444"; ctx.fillRect(-31, topY - 7, 62 * (m.hp / m.maxHp), 5);
+  ctx.restore();
+}
+
+function drawVFX(elapsed) {
+  vfxList.forEach(v => {
+    const prog = 1 - (v.t / v.maxT);
+    ctx.save();
+    if (v.type === "crescent_slash") {
+      // Multi-layered anime slash arc (like the slash icon in reference!)
+      ctx.translate(v.x, v.y);
+      ctx.scale(v.facing, 1);
+      ctx.globalAlpha = 1 - prog * 0.7;
+      for (let s = 0; s < 3; s++) {
+        ctx.strokeStyle = s === 0 ? v.core : v.color;
+        ctx.lineWidth = (6 - s * 1.5);
+        ctx.beginPath();
+        ctx.arc(-10 - s * 8, 0, 42 + prog * 18, -0.85 + prog * 0.4, 0.85 + prog * 0.4);
+        ctx.stroke();
+      }
+    } else if (v.type === "projectile") {
+      const bx = v.sx + (v.tx - v.sx) * prog;
+      const by = v.sy + (v.ty - v.sy) * prog;
+      ctx.fillStyle = v.color;
+      ctx.fillRect(bx - v.size / 2, by - v.size / 2, v.size, v.size);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(bx - v.size / 4, by - v.size / 4, v.size / 2, v.size / 2);
+    } else if (v.type === "shield_bash") {
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(v.x, v.y, 28 + prog * 45, -1.1, 1.1); ctx.stroke();
+    } else if (v.type === "cross_slash") {
+      ctx.strokeStyle = v.color; ctx.lineWidth = 6;
+      const r = 46 * (1 - prog * 0.3);
+      ctx.beginPath(); ctx.moveTo(v.x - r, v.y - r); ctx.lineTo(v.x + r, v.y + r); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(v.x + r, v.y - r); ctx.lineTo(v.x - r, v.y + r); ctx.stroke();
+    } else if (v.type === "iaido_line") {
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 8 * (1 - prog);
+      ctx.beginPath(); ctx.moveTo(v.sx, v.sy); ctx.lineTo(v.tx, v.ty); ctx.stroke();
+    } else if (v.type === "whirlwind" || v.type === "nova_ring") {
+      const rad = v.r * (0.3 + prog * 0.7);
+      ctx.strokeStyle = v.color; ctx.lineWidth = 7 * (1 - prog);
+      ctx.beginPath(); ctx.arc(v.x, v.y, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(v.x, v.y, rad * 0.65, prog * 6, prog * 6 + 4.5); ctx.stroke();
+    } else if (v.type === "kunai_storm" || v.type === "sakura_storm") {
+      const count = 12;
+      for (let k = 0; k < count; k++) {
+        const ang = (k / count) * Math.PI * 2 + prog * 9;
+        const rad = v.r * (0.25 + prog * 0.75);
+        const kx = v.x + Math.cos(ang) * rad;
+        const ky = v.y + Math.sin(ang) * rad * 0.75;
+        ctx.fillStyle = v.type === "sakura_storm" ? "#f472b6" : "#4ade80";
+        ctx.fillRect(kx - 5, ky - 5, 10, 10);
+      }
+    } else if (v.type === "giant_sword") {
+      const dropY = v.y - (1 - Math.min(1, prog * 2.2)) * 320;
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(v.x - 16, dropY - 150, 32, 150);
+      ctx.fillStyle = "#facc15"; ctx.fillRect(v.x - 12, dropY - 146, 24, 142);
+      ctx.fillStyle = "#fff"; ctx.fillRect(v.x - 4, dropY - 142, 8, 134);
+      if (prog > 0.45) {
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(v.x, v.y, (prog - 0.45) * 260, (prog - 0.45) * 110, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (v.type === "meteor_fall") {
+      const my = v.y - (1 - prog) * 380;
+      ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(v.x, my, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(v.x, my, 12, 0, Math.PI * 2); ctx.fill();
+    } else if (v.type === "phantom_dome") {
+      for (let s = 0; s < 6; s++) {
+        const a = (s / 6) * Math.PI + prog * 4;
+        ctx.strokeStyle = s % 2 === 0 ? "#4ade80" : "#facc15"; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(v.x + Math.cos(a) * 90, v.y + Math.sin(a) * 90);
+        ctx.lineTo(v.x - Math.cos(a) * 90, v.y - Math.sin(a) * 90);
+        ctx.stroke();
+      }
+    } else if (v.type === "spirit_dragon") {
+      for (let seg = 0; seg < 14; seg++) {
+        const a = prog * 10 - seg * 0.35;
+        const rad = 25 + seg * 7;
+        const dx = v.x + Math.cos(a) * rad;
+        const dy = v.y - prog * 140 + Math.sin(a) * 28;
+        ctx.fillStyle = seg === 0 ? "#fef08a" : "#38bdf8";
+        ctx.fillRect(dx - 10, dy - 10, 20 - seg * 0.7, 20 - seg * 0.7);
+      }
+    } else if (v.type === "levelup") {
+      ctx.fillStyle = "rgba(250, 204, 21, 0.32)";
+      ctx.fillRect(v.x - 34, v.y - 260, 68, 260);
+    }
+    ctx.restore();
+  });
+}
+
+function draw(elapsed) {
+  const r = ROOMS[P.room];
+  const viewLeft = cam.x - cv.width / 2;
+  const viewTop = cam.y - cv.height / 2;
+
+  ctx.save();
+  if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 11, (Math.random() - 0.5) * 11);
+  ctx.translate(-Math.round(viewLeft), -Math.round(viewTop));
+
+  // 1. Top-Down Lush Pixel Terrain Base
+  ctx.fillStyle = r.grass;
+  ctx.fillRect(viewLeft, viewTop, cv.width, cv.height);
+
+  // Subtle Grid Grass Patches
+  const startGX = Math.floor(viewLeft / 128) * 128;
+  const startGY = Math.floor(viewTop / 128) * 128;
+  ctx.fillStyle = r.grassDark;
+  for (let gx = startGX; gx < viewLeft + cv.width + 128; gx += 128) {
+    for (let gy = startGY; gy < viewTop + cv.height + 128; gy += 128) {
+      if (((gx + gy) / 128) % 2 === 0) ctx.fillRect(gx, gy, 128, 128);
+    }
+  }
+
+  // 2. Top-Down Winding Dirt Roads & Central Town Plaza (Matching Reference Screenshot!)
+  ctx.fillStyle = r.path;
+  // Main East-West Highway
+  ctx.fillRect(80, 1045, WORLD_W - 160, 155);
+  // North-South Crossroad
+  ctx.fillRect(1445, 160, 165, WORLD_H - 320);
+  // Central Market Plaza Circle
+  ctx.beginPath(); ctx.ellipse(1525, 1080, 290, 210, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Rocky Cliff Perimeter Border around the 3200x2200 Open World
+  ctx.fillStyle = r.cliff;
+  ctx.fillRect(0, 0, WORLD_W, 75);
+  ctx.fillRect(0, WORLD_H - 75, WORLD_W, 75);
+  ctx.fillRect(0, 0, 75, WORLD_H);
+  ctx.fillRect(WORLD_W - 75, 0, 75, WORLD_H);
+
+  // 3. Ground Tufts & Flowers (Culled to Viewport)
+  worldDecor.forEach(d => {
+    if (d.x < viewLeft - 20 || d.x > viewLeft + cv.width + 20 || d.y < viewTop - 20 || d.y > viewTop + cv.height + 20) return;
+    if (d.kind === "tuft") {
+      ctx.fillStyle = r.grassDark;
+      ctx.fillRect(d.x, d.y, 8, 4);
+      ctx.fillRect(d.x + 3, d.y - 3, 3, 4);
+    } else {
+      ctx.fillStyle = d.col;
+      ctx.fillRect(d.x, d.y, 5, 5);
+    }
+  });
+
+  // 4. West & East Warp Portals
+  const pulse = Math.sin(elapsed * 5) * 6;
+  ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.fillRect(75, 1030, 48, 185);
+  ctx.fillRect(WORLD_W - 123, 1030, 48, 185);
+  ctx.fillStyle = "#fef08a"; ctx.font = "bold 14px 'Kanit', sans-serif";
+  ctx.textAlign = "left"; ctx.fillText(`◀ PREV MAP`, 86 + pulse * 0.4, 1125);
+  ctx.textAlign = "right"; ctx.fillText(`NEXT MAP ▶`, WORLD_W - 86 - pulse * 0.4, 1125);
+
+  // Move Target Marker
+  if (moveTarget) {
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(moveTarget.x, moveTarget.y, 16, 7, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // 5. Loot Drops
+  lootDrops.forEach(l => {
+    const by = l.y - 16 + Math.sin(l.bob) * 4;
+    if (l.type === "gold") ctx.drawImage(SPRITES.coin, l.x - 12, by, 24, 24);
+    else ctx.drawImage(SPRITES.potion, l.x - 12, by, 24, 28);
+  });
+
+  // 6. Y-Sorted Renderables (Trees, Stalls, Crates, NPCs, Monsters, 10 Online Peers & Player!)
+  const renderList = [];
+
+  worldProps.forEach(pr => {
+    if (pr.x < viewLeft - 240 || pr.x > viewLeft + cv.width + 240 || pr.y < viewTop - 240 || pr.y > viewTop + cv.height + 240) return;
+    renderList.push({
+      y: pr.y,
+      fn: () => {
+        if (pr.type === "treeGreen" || pr.type === "treeAutumn" || pr.type === "crate" || pr.type === "stall") {
+          ctx.fillStyle = "rgba(0,0,0,0.28)";
+          ctx.beginPath(); ctx.ellipse(pr.x, pr.y + 4, pr.w * 0.36, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.drawImage(SPRITES[pr.type], pr.x - pr.w / 2, pr.y - pr.h + 10, pr.w, pr.h);
+        } else if (pr.type === "npc_hunter") {
+          drawChibiCharacter({ x: pr.x, y: pr.y, cls: 3, facing: 1, dir: "down", hair: "#cbd5e1", hat: "helm", name: pr.name, guild: "[Merchant]" }, elapsed, false);
+        } else if (pr.type === "npc_dog") {
+          ctx.save(); ctx.translate(pr.x, pr.y); ctx.scale(3, 3);
+          px(ctx, -4, -7, 8, 7, "#0f172a"); px(ctx, -3, -6, 6, 5, "#d97706");
+          px(ctx, -2, -4, 1, 1, "#0f172a"); px(ctx, 1, -4, 1, 1, "#0f172a");
+          ctx.restore();
+        }
+      }
+    });
+  });
+
+  monsters.forEach((m, i) => {
+    if (m.dead || m.x < viewLeft - 180 || m.x > viewLeft + cv.width + 180 || m.y < viewTop - 180 || m.y > viewTop + cv.height + 180) return;
+    renderList.push({ y: m.y, fn: () => drawMonster(m, i, elapsed) });
+  });
+
+  onlinePeers.forEach(bot => {
+    if (bot.x < viewLeft - 160 || bot.x > viewLeft + cv.width + 160 || bot.y < viewTop - 160 || bot.y > viewTop + cv.height + 160) return;
+    renderList.push({ y: bot.y, fn: () => drawChibiCharacter(bot, elapsed, false) });
+  });
+
+  renderList.push({ y: P.y, fn: () => drawChibiCharacter(P, elapsed, true) });
+  renderList.sort((a, b) => a.y - b.y);
+  renderList.forEach(item => item.fn());
+
+  // 7. Afterimages, Anime Skill VFX, Particles & Floating Numbers
+  afterimages.forEach(a => {
+    ctx.globalAlpha = a.t * 1.5;
+    drawChibiCharacter({ ...P, x: a.x, y: a.y, z: a.z, facing: a.facing, dir: a.dir, emoteT: 0 }, elapsed, false);
+    ctx.globalAlpha = 1;
+  });
+
+  drawVFX(elapsed);
+
+  particles.forEach(pt => {
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+  });
+
+  floatTexts.forEach(f => {
+    ctx.font = `bold ${f.size}px 'Press Start 2P', 'Kanit', sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#000"; ctx.fillText(f.txt, Math.round(f.x) + 2, Math.round(f.y) + 2);
+    ctx.fillStyle = f.color; ctx.fillText(f.txt, Math.round(f.x), Math.round(f.y));
+  });
+
+  ctx.restore();
+
+  // Ultimate White Screen Flash
+  if (flashT > 0) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${flashT * 3.5})`;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+
+  drawRadar();
+}
+
+function drawRadar() {
+  const rCv = document.getElementById("radar");
+  const rCtx = rCv.getContext("2d");
+  const r = ROOMS[P.room];
+  rCtx.fillStyle = r.grassDark;
+  rCtx.fillRect(0, 0, 104, 72);
+
+  // Roads on Mini-map
+  rCtx.fillStyle = r.path;
+  rCtx.fillRect(3, 33, 98, 6);
+  rCtx.fillRect(47, 5, 6, 62);
+
+  // Portals
+  rCtx.fillStyle = "#38bdf8";
+  rCtx.fillRect(2, 31, 3, 10);
+  rCtx.fillRect(99, 31, 3, 10);
+
+  // 10 Online Peers
+  rCtx.fillStyle = "#60a5fa";
+  onlinePeers.forEach(b => rCtx.fillRect((b.x / WORLD_W) * 100, (b.y / WORLD_H) * 68, 2.5, 2.5));
+
+  // Monsters & Bosses
+  monsters.forEach((m, i) => {
+    if (m.dead) return;
+    rCtx.fillStyle = MOB_TYPES[m.kind].boss ? "#f43f5e" : (i === targetIdx ? "#facc15" : "#fb923c");
+    const sz = MOB_TYPES[m.kind].boss ? 4.5 : 3;
+    rCtx.fillRect((m.x / WORLD_W) * 100, (m.y / WORLD_H) * 68, sz, sz);
+  });
+
+  // Main Player Dot
+  rCtx.fillStyle = "#4ade80";
+  rCtx.fillRect((P.x / WORLD_W) * 100 - 1, (P.y / WORLD_H) * 68 - 1, 4, 4);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
