@@ -1,0 +1,8 @@
+{
+  "name": "mini-aqw-json-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend JSON database for MINI AQW ONLINE",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js" }
+}
