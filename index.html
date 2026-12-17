@@ -96,6 +96,13 @@
   .boss-bg { width: 100%; height: 10px; background: #1a0910; border: 1.5px solid #fb7185; border-radius: 3px; overflow: hidden; }
   #boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #be123c, #f43f5e, #fb923c); transition: width 0.1s; }
 
+  /* Live Rift Hunt event HUD */
+  #rift-hud { position: absolute; top: 142px; left: 50%; transform: translateX(-50%); width: min(380px, 70%); padding: 6px 10px; z-index: 14; display: none; text-align: center; border-color: #a78bfa; }
+  #rift-title { color: #ddd6fe; font-size: 11px; font-weight: 700; }
+  #rift-sub { color: #c4b5fd; font-size: 10px; margin: 2px 0 4px; }
+  .rift-bg { height: 8px; background: #1e1438; border: 1px solid #a78bfa; border-radius: 3px; overflow: hidden; }
+  #rift-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #c084fc, #f0abfc); transition: width 0.15s; }
+
   /* Top-Right Full Open-World Mini-Map & Chat + Voice Mic */
   .hud-right {
     position: absolute; top: 10px; right: 10px; width: 274px;
@@ -208,6 +215,123 @@
   @media (max-width: 900px) {
     .hud-bottom { display: none !important; }
   }
+
+  /* ================================================================
+     v10 UI REFRESH — glass panels, touch-first controls, safe areas
+     ================================================================ */
+  :root { --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+  body { background: #050816; }
+  #game-wrap { isolation: isolate; background: #0b1220; }
+  #game-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: linear-gradient(180deg, rgba(2,6,23,.28), transparent 22%, transparent 72%, rgba(2,6,23,.38)); }
+  #cv { position: relative; z-index: 1; }
+  .rpg-panel { background: linear-gradient(145deg, rgba(15,23,42,.94), rgba(8,15,30,.88)); border-color: rgba(148,163,184,.52); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.42); backdrop-filter: blur(10px); }
+  .btn, .sk-btn, .orb-btn, .class-card, .mp-input { touch-action: manipulation; }
+  .btn { min-height: 34px; border-radius: 9px; border-color: rgba(148,163,184,.58); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .btn:hover { transform: translateY(-1px); }
+
+  /* Lobby refresh */
+  #lobby { padding: max(18px, var(--safe-top)) max(14px, 3vw) max(18px, var(--safe-bottom)); gap: 14px; background: radial-gradient(circle at 50% 7%, rgba(30,64,175,.30), transparent 34%), radial-gradient(circle at 80% 90%, rgba(126,34,206,.18), transparent 30%), linear-gradient(145deg, #07111f 0%, #0b1020 48%, #160d25 100%); }
+  #lobby::before { content: "✦  BATTLEON GATE  ✦"; font-family: 'Press Start 2P', monospace; font-size: 9px; letter-spacing: 2px; color: #67e8f9; opacity: .8; margin-bottom: -4px; }
+  .pixel-title { font-size: clamp(15px, 3vw, 29px); color: #fde68a; text-shadow: 0 0 24px rgba(250,204,21,.28), 3px 3px 0 #713f12; letter-spacing: .3px; }
+  #lobby > p { max-width: 720px; font-size: clamp(11px, 1.6vw, 14px) !important; color: #cbd5e1 !important; line-height: 1.55; }
+  .lobby-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 700px; }
+  .lobby-badges span { padding: 5px 9px; border: 1px solid rgba(125,211,252,.42); border-radius: 999px; background: rgba(14,116,144,.16); color: #bae6fd; font-size: 10px; font-weight: 700; }
+  .class-grid { max-width: 720px; gap: 10px; }
+  .class-card { min-height: 68px; background: linear-gradient(145deg, rgba(30,41,59,.9), rgba(15,23,42,.88)); border-color: rgba(100,116,139,.58); padding: 10px 12px; }
+  .class-card:hover { border-color: #38bdf8; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(14,165,233,.16); }
+  .class-card.selected { border-color: #facc15; background: linear-gradient(145deg, rgba(71,54,17,.86), rgba(30,41,59,.94)); box-shadow: 0 0 22px rgba(250,204,21,.22); }
+  .class-card canvas { width: 48px; height: 48px; }
+  .mp-box { max-width: 720px; padding: 14px; border: 1px solid rgba(56,189,248,.62); background: linear-gradient(145deg, rgba(15,44,72,.84), rgba(15,23,42,.94)); box-shadow: 0 12px 30px rgba(2,132,199,.12); }
+  .mp-row { gap: 8px; }
+  .mp-row .btn { min-height: 42px; }
+  .mp-input { min-height: 42px; padding: 9px 11px; border-radius: 9px; }
+  #mp-status-lobby { border-radius: 7px; padding: 5px 8px; background: rgba(2,6,23,.38); }
+
+  /* In-game layout refresh */
+  .hud-portrait { top: max(8px, var(--safe-top)); left: max(8px, env(safe-area-inset-left, 0px)); padding: 6px 10px 6px 6px; border-radius: 12px; }
+  .hud-top { top: max(8px, var(--safe-top)); left: 224px; }
+  .hud-right { top: max(8px, var(--safe-top)); right: max(8px, env(safe-area-inset-right, 0px)); }
+  #zone-banner { top: 122px; max-width: 82%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #boss-hud { top: 72px; }
+  #rift-hud { top: 140px; }
+  .modal { top: max(70px, calc(62px + var(--safe-top))); left: max(8px, env(safe-area-inset-left, 0px)); width: min(460px, calc(100% - 16px)); max-height: calc(100% - 90px); }
+
+  @media (max-width: 900px) {
+    .hud-top { left: 8px; right: 8px; top: calc(82px + var(--safe-top)); max-width: none; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 7px; scrollbar-width: none; }
+    .hud-top::-webkit-scrollbar { display: none; }
+    .hud-top .btn, .hud-top .active { flex: 0 0 auto; min-height: 36px; }
+    .hud-right { width: min(224px, 48vw); padding: 6px; }
+    .hud-right .radar-row { align-items: flex-start; }
+    canvas#radar { width: 82px; height: 58px; }
+    #chat-log { height: 54px; font-size: 10px; }
+    #combo-box { top: 220px; right: 12px; }
+    .hud-bottom { display: none !important; }
+    .round-orbs { right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(12px, var(--safe-bottom)); gap: 6px; }
+    .orb-btn { width: 54px; height: 54px; }
+    .orb-slash { width: 62px; height: 62px; }
+    #joy-zone { left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(14px, var(--safe-bottom)); width: 104px; height: 104px; }
+    #joy-knob { top: 30px; left: 30px; width: 40px; height: 40px; }
+  }
+
+  @media (max-width: 560px) {
+    .hud-portrait { transform: scale(.92); transform-origin: top left; }
+    .p-bars { width: 126px; }
+    .hud-right { top: calc(8px + var(--safe-top)); width: 164px; font-size: 10px; }
+    .hud-right .radar-row > div { min-width: 0 !important; }
+    canvas#radar { width: 62px; height: 48px; }
+    #room-code-hud { max-width: 94px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #chat-log { height: 42px; }
+    .chat-row input { font-size: 11px; min-width: 0; }
+    .chat-row .btn { min-height: 30px; padding: 3px 6px; }
+    .zone-banner { font-size: 11px !important; }
+    #boss-hud { width: 66%; top: 150px; }
+    #rift-hud { width: 72%; top: 204px; }
+    #boss-title, #rift-title { font-size: 10px; }
+    #rift-sub { font-size: 9px; }
+    #combo-box { top: 275px; right: 9px; }
+    #combo-num { font-size: 17px; }
+    .round-orbs { gap: 4px; }
+    .orb-btn { width: 46px; height: 46px; font-size: 8px; border-width: 2px; }
+    .orb-slash { width: 54px; height: 54px; }
+    .orb-btn span[style] { font-size: 7px !important; }
+    #joy-zone { width: 92px; height: 92px; }
+    #joy-knob { top: 25px; left: 25px; width: 38px; height: 38px; }
+    .modal { left: 8px; width: calc(100% - 16px); padding: 10px; font-size: 11px; }
+    .modal h3 { font-size: 13px; }
+    .equip-box { grid-template-columns: 1fr; }
+    #lobby { justify-content: flex-start; overflow-y: auto; }
+    #lobby::before { margin-top: 5px; }
+    .pixel-title { font-size: 14px; line-height: 1.55; }
+    #lobby > p { font-size: 11px !important; }
+    .lobby-badges span { font-size: 9px; padding: 4px 7px; }
+    .class-grid { grid-template-columns: 1fr; gap: 7px; }
+    .class-card { min-height: 58px; padding: 7px 9px; }
+    .class-card canvas { width: 40px; height: 40px; }
+    .mp-box { padding: 11px 9px; gap: 7px; }
+    .mp-row { flex-direction: column; align-items: stretch; }
+    .mp-row .mp-input, .mp-row .btn { width: 100% !important; }
+    .mp-row .btn { min-height: 44px; font-size: 13px !important; }
+    #lobby > div:last-child { font-size: 10px !important; max-width: 340px; }
+  }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    #lobby { justify-content: flex-start; gap: 7px; padding-top: 8px; }
+    #lobby::before { display: none; }
+    .pixel-title { font-size: 13px; }
+    #lobby > p { display: none; }
+    .class-grid { grid-template-columns: repeat(4, 1fr); max-width: 760px; }
+    .class-card { min-height: 52px; padding: 5px; }
+    .class-card canvas { width: 34px; height: 34px; }
+    .mp-box { padding: 7px; }
+    .mp-row { flex-direction: row; }
+    .mp-row .mp-input { width: auto !important; }
+    .mp-row .btn { width: auto !important; min-height: 36px; }
+    .hud-top { top: 68px; }
+    #joy-zone { width: 82px; height: 82px; }
+    #joy-knob { top: 20px; left: 20px; }
+    .round-orbs { bottom: 8px; }
+  }
+
 </style>
 </head>
 <body>
@@ -219,6 +343,7 @@
   <div id="lobby">
     <div class="pixel-title">⚔️ MINI AQW ONLINE v10<br><span style="font-size:0.58em; color:#4ade80;">CHIBI RPG PIXEL ART • MOUNTS • SMOOTH ONLINE • PVP DUEL MODE</span></div>
     <p style="color:#cbd5e1; font-size:12.5px;">ตัวละคร Chibi RPG แบบ 16-bit พร้อมสัตว์ขี่พาหนะ • แจ้งเตือนคนเข้าห้องในแชท • ระบบออนไลน์ลื่นไหล + โหมด PVP ประลองฝีมือ!</p>
+    <div class="lobby-badges"><span>✦ 4 คลาสฮีโร่</span><span>✦ 4 โลกแฟนตาซี</span><span>✦ Rift Hunt</span><span>✦ เล่นแนวตั้ง/แนวนอน</span></div>
 
     <div class="class-grid" id="class-grid"></div>
 
@@ -264,6 +389,7 @@
     <button class="btn" onclick="toggleModal('shop')">🛒 Shop [V]</button>
     <button class="btn" onclick="toggleModal('stats')">📊 Stats [C]</button>
     <button class="btn" onclick="toggleModal('quest')">📜 Quests [N]</button>
+    <button class="btn purple" onclick="toggleModal('event')">✦ Rift [E]</button>
     <button class="btn" onclick="cycleClass()">🎭 Class [Q]</button>
     <button class="btn green" onclick="usePotion()">🧪 Heal [H]</button>
     <button class="btn" id="auto-btn" onclick="toggleAuto()">🤖 Auto [T]</button>
@@ -278,6 +404,11 @@
   <div id="boss-hud" class="rpg-panel">
     <div id="boss-title">☠️ ASTRAL DRAGON [RAID BOSS]</div>
     <div class="boss-bg"><div id="boss-fill"></div></div>
+  </div>
+  <div id="rift-hud" class="rpg-panel">
+    <div id="rift-title">✦ RIFT HUNT</div>
+    <div id="rift-sub">กำจัด Rift Warden เพื่อรับรางวัลพิเศษ</div>
+    <div class="rift-bg"><div id="rift-fill"></div></div>
   </div>
 
   <!-- Top-Right Mini-map + Online World Chat + Voice Mic -->
@@ -334,6 +465,7 @@
   <div class="modal rpg-panel" id="modal-shop"></div>
   <div class="modal rpg-panel" id="modal-stats"></div>
   <div class="modal rpg-panel" id="modal-quest"></div>
+  <div class="modal rpg-panel" id="modal-event"></div>
 </div>
 
 <script>
@@ -1316,6 +1448,8 @@ let cam = { x: 1350, y: 900 };
 let monsters = [], lootDrops = [], vfxList = [], particles = [], floatTexts = [], afterimages = [];
 let targetIdx = -1, targetPeerId = null, keys = {}, started = false, autoAttack = false;
 let comboCount = 0, comboTimer = 0, shakeT = 0, hitStopT = 0, flashT = 0, moveTarget = null, warpCooldown = 0;
+let feverT = 0, feverAnnounced = false;
+let rift = { active: false, cooldown: 18, target: null, defeated: 0, goal: 1, reward: 0 };
 
 function recalc() {
   const c = CLASSES[P.cls];
@@ -1366,6 +1500,10 @@ function spawnRoom(entrySide = "center") {
   cam.x = P.x; cam.y = P.y;
   moveTarget = null; lootDrops = []; vfxList = []; particles = [];
   monsters = [];
+  rift.active = false;
+  rift.cooldown = 18;
+  rift.target = null;
+  document.getElementById("rift-hud").style.display = "none";
 
   const zoneConfigs = [
     { minX: 300, maxX: 2500, minY: 250, maxY: 1620, regularKinds: [0, 0, 1, 1, 2], bossKind: 3, bossX: 2250, bossY: 420, baseLvl: 1, lvlSpan: 5 },
@@ -1401,7 +1539,7 @@ function spawnRoom(entrySide = "center") {
     monsters.push({
       kind: zc.bossKind, lvl: bossLvl, atk: bAtk, x: zc.bossX, y: zc.bossY, homeX: zc.bossX, homeY: zc.bossY,
       hp: bMaxHp, maxHp: bMaxHp, dead: false, resp: 0,
-      atkCd: 1.5, hurtT: 0, phase: zIdx * 1.7, facing: -1
+      atkCd: 1.5, hurtT: 0, phase: zIdx * 1.7, facing: -1, elite: false
     });
   });
 
@@ -1433,6 +1571,55 @@ function addChat(msg) {
   const log = document.getElementById("chat-log");
   log.innerHTML += `<div>${msg}</div>`;
   log.scrollTop = log.scrollHeight;
+}
+
+function startRiftHunt() {
+  const candidates = monsters.filter(m => !m.dead && !MOB_TYPES[m.kind].boss);
+  if (!candidates.length) return;
+  const target = candidates[Math.floor(Math.random() * candidates.length)];
+  target.elite = true;
+  target.rift = true;
+  target.maxHp = Math.round(target.maxHp * 1.9);
+  target.hp = target.maxHp;
+  target.atk = Math.round(target.atk * 1.35);
+  rift = { active: true, cooldown: 0, target, defeated: 0, goal: 1, reward: 240 + P.lvl * 35 };
+  document.getElementById("rift-hud").style.display = "block";
+  addChat(`<span style="color:#c084fc">[RIFT] ✦ Rift Warden ปรากฏตัว! ล่ามันก่อนเวลาจะหมด!</span>`);
+  addFloat(P.x, P.y - 112, "RIFT HUNT!", "#c084fc", 19);
+  playSfx("ult");
+}
+
+function updateRift(dt) {
+  if (!rift.active) {
+    rift.cooldown -= dt;
+    if (rift.cooldown <= 0) startRiftHunt();
+    return;
+  }
+  const t = rift.target;
+  if (!t || t.dead) {
+    rift.active = false;
+    rift.cooldown = 82;
+    P.gold += rift.reward;
+    P.exp += Math.round(rift.reward * 0.9);
+    P.titles = P.titles || ["Adventurer"];
+    if (!P.titles.includes("Riftbreaker")) P.titles.push("Riftbreaker");
+    P.title = "Riftbreaker";
+    addChat(`<span style="color:#facc15">[RIFT CLEAR] ✦ Riftbreaker! +${rift.reward}G +${Math.round(rift.reward * 0.9)} EXP</span>`);
+    addFloat(P.x, P.y - 120, "RIFT CLEARED!", "#f0abfc", 20);
+    playSfx("levelup"); saveGame();
+    document.getElementById("rift-hud").style.display = "none";
+    return;
+  }
+  const remain = Math.max(0, 85 - Math.max(0, rift.cooldown));
+  document.getElementById("rift-title").textContent = `✦ RIFT HUNT • ${Math.ceil(remain)}s`;
+  document.getElementById("rift-sub").textContent = `Rift Warden: ${t.hp}/${t.maxHp} HP • Elite Mutation`;
+  document.getElementById("rift-fill").style.width = `${Math.max(0, Math.min(100, t.hp / t.maxHp * 100))}%`;
+  rift.cooldown += dt;
+  if (rift.cooldown >= 85) {
+    rift.active = false; rift.cooldown = 82; rift.target = null;
+    addChat(`<span style="color:#fb7185">[RIFT] Rift Warden หนีไปแล้ว... เตรียมตัวสำหรับรอยแยกครั้งต่อไป!</span>`);
+    document.getElementById("rift-hud").style.display = "none";
+  }
 }
 
 function updateBossHud() {
@@ -1539,7 +1726,7 @@ function applyDamageToMonsterHost(monIdx, dmg, crit, ang, isUlt) {
     mon.resp = 5.5;
     const t = MOB_TYPES[mon.kind];
     spawnParticles(mon.x, mon.y - 25, t.color, 24, 220);
-    grantMonsterReward(mon.kind, mon.lvl, mon.x, mon.y);
+    grantMonsterReward(mon.kind, mon.lvl, mon.x, mon.y, mon);
     if (netMode === "host") {
       broadcastFromHost({ type: "mon_reward", room: P.room, kind: mon.kind, lvl: mon.lvl, x: mon.x, y: mon.y });
     }
@@ -1642,11 +1829,18 @@ function castSkill(idx) {
       const crit = Math.random() < (0.15 + P.stats.agi * 0.015);
       const petMult = P.pet === "Shadow Wisp" ? 1.35 : (P.pet === "Baby Dragon" ? 1.22 : 1.0);
       const comboMult = 1 + Math.min(0.45, comboCount * 0.015);
-      const dmg = Math.max(1, Math.round(P.atk * multTable[idx] * petMult * comboMult * (crit ? 1.85 : 1.0)));
+      const feverMult = feverT > 0 ? 1.35 : 1;
+      const dmg = Math.max(1, Math.round(P.atk * multTable[idx] * petMult * comboMult * feverMult * (crit ? 1.85 : 1.0)));
       const ang = Math.atan2(mon.y - P.y, mon.x - P.x);
 
       comboCount++;
       comboTimer = 4.2;
+      if (comboCount >= 12 && feverT <= 0) {
+        feverT = 8.0; feverAnnounced = true;
+        addFloat(P.x, P.y - 112, "COMBO FEVER!", "#fb923c", 18);
+        addChat(`<span style="color:#fb923c">[COMBO] 12-hit Combo Fever! Damage +35%, movement speed boosted!</span>`);
+        playSfx("levelup");
+      }
       if (crit || idx === 3) hitStopT = 0.032;
 
       playSfx("hit");
@@ -1702,14 +1896,19 @@ function triggerSkillVFX(cls, idx, sx, sy, tx, ty, facing) {
   }
 }
 
-function grantMonsterReward(kind, mobLvl, mx, my) {
+function grantMonsterReward(kind, mobLvl, mx, my, monster = null) {
   const t = MOB_TYPES[kind];
   if (!t) return;
   const lvlMult = 1 + ((mobLvl || 1) - 1) * 0.16;
   const goldVal = Math.round(t.gold * lvlMult);
-  const expVal = Math.round(t.exp * lvlMult);
+  const eliteMult = monster && monster.elite ? 2.25 : 1;
+  const expVal = Math.round(t.exp * lvlMult * eliteMult);
 
-  lootDrops.push({ type: "gold", val: goldVal, x: mx - 16, y: my, bob: 0 });
+  lootDrops.push({ type: "gold", val: Math.round(goldVal * eliteMult), x: mx - 16, y: my, bob: 0 });
+  if (monster && monster.elite) {
+    lootDrops.push({ type: "pot", val: 2, x: mx + 30, y: my + 8, bob: 2.4 });
+    addFloat(mx, my - 100, "ELITE DOWN!", "#f0abfc", 17);
+  }
   if (t.boss || Math.random() < 0.45) {
     lootDrops.push({ type: "pot", val: 1, x: mx + 18, y: my + 4, bob: 1.5 });
   }
@@ -1803,7 +2002,13 @@ function toggleModal(which) {
 
 function renderModal(k) {
   const el = document.getElementById("modal-" + k);
-  if (k === "bag") {
+  if (k === "event") {
+    const status = rift.active ? `กำลังล่า Rift Warden • HP ${rift.target ? rift.target.hp : 0}/${rift.target ? rift.target.maxHp : 0}` : `รอยแยกครั้งถัดไปใน ${Math.max(0, Math.ceil(rift.cooldown))} วินาที`;
+    el.innerHTML = `<h3>✦ Rift Hunt <button class="btn" onclick="toggleModal('event')">X</button></h3>
+      <div class="equip-box"><div><b style="color:#c084fc">${status}</b></div><div>รางวัล: <b style="color:#facc15">${rift.reward || 240 + P.lvl * 35}G</b></div></div>
+      <div style="color:#cbd5e1;line-height:1.45;margin-bottom:8px;">ทุกช่วงเวลาจะเกิด Rift Warden ศัตรู Elite ที่มีพลังชีวิตสูงขึ้นและดรอปรางวัล x2.25 ถ้าปราบได้ก่อนหมดเวลา จะได้รับฉายา Riftbreaker</div>
+      <button class="btn purple" style="width:100%" onclick="if(!rift.active){rift.cooldown=0;startRiftHunt();renderModal('event')}">${rift.active ? "กำลังดำเนินกิจกรรม" : "เรียก Rift ทันที"}</button>`;
+  } else if (k === "bag") {
     el.innerHTML = `<h3>🎒 Bag, Mounts & Forge <button class="btn" onclick="toggleModal('bag')">X</button></h3>
       <div class="equip-box">
         <div>⚔️ อาวุธ: <b>+${P.wPlus}</b> (+${P.wAtk} ATK)</div>
@@ -1972,6 +2177,7 @@ window.addEventListener("keydown", e => {
   if (e.code === "KeyV") toggleModal("shop");
   if (e.code === "KeyC") toggleModal("stats");
   if (e.code === "KeyN") toggleModal("quest");
+  if (e.code === "KeyE") toggleModal("event");
 });
 window.addEventListener("keyup", e => keys[e.code] = false);
 
@@ -2007,8 +2213,11 @@ function update(dt, elapsed) {
     P.speaking = false;
   }
 
+  updateRift(dt);
+  if (feverT > 0) feverT = Math.max(0, feverT - dt);
   const mountBonus = P.mounted ? ((MOUNTS[P.mount] || MOUNTS["Brown Warhorse"]).speedBonus) : 0;
-  const spd = CLASSES[P.cls].spd * (1 + P.stats.agi * 0.015) + mountBonus;
+  const feverSpeed = feverT > 0 ? 1.18 : 1;
+  const spd = (CLASSES[P.cls].spd * (1 + P.stats.agi * 0.015) + mountBonus) * feverSpeed;
   let vx = joyVec.x, vy = joyVec.y;
 
   if (keys["KeyA"] || keys["ArrowLeft"]) { vx = -1; moveTarget = null; }
@@ -2365,6 +2574,13 @@ function drawMonster(m, i, elapsed) {
   const bounce = Math.sin(elapsed * 5 + m.phase) * 3;
 
   ctx.save();
+  if (m.rift) {
+    ctx.strokeStyle = "#e879f9"; ctx.lineWidth = 4 + Math.sin(elapsed * 8) * 1.5;
+    ctx.beginPath(); ctx.ellipse(m.x, m.y + 5, 22 * s, 13, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (m.elite) {
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(m.x, m.y + 5, 18 * s, 11, 0, 0, Math.PI * 2); ctx.stroke();
+  }
   if (i === targetIdx && !targetPeerId) {
     ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(m.x, m.y + 5, 16 * s, 9, 0, 0, Math.PI * 2); ctx.stroke();
@@ -2440,12 +2656,12 @@ function drawMonster(m, i, elapsed) {
   const topY = -28 * s;
   const lvlDiff = (m.lvl || 1) - P.lvl;
   const lvlColor = lvlDiff >= 5 ? "#fb7185" : (lvlDiff >= 0 ? "#fde047" : "#4ade80");
-  const titleLabel = `Lv.${m.lvl || 1} ${t.name}`;
+  const titleLabel = `${m.rift ? "✦ RIFT WARDEN" : (m.elite ? "★ ELITE " : "")}Lv.${m.lvl || 1} ${t.name}`;
 
   ctx.textAlign = "center";
   ctx.font = "bold 12px 'Kanit', sans-serif";
   ctx.fillStyle = "#000"; ctx.fillText(titleLabel, 1, topY - 11);
-  ctx.fillStyle = t.boss ? "#fda4af" : lvlColor;
+  ctx.fillStyle = m.rift ? "#f0abfc" : (m.elite ? "#facc15" : (t.boss ? "#fda4af" : lvlColor));
   ctx.fillText(titleLabel, 0, topY - 12);
 
   ctx.fillStyle = "#090d16"; ctx.fillRect(-34, topY - 8, 68, 7);
