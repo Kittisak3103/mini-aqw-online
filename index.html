@@ -340,6 +340,30 @@
   #auth-status { min-height: 17px; margin-top: 6px; text-align: center; color: #facc15; font-size: 11px; }
   #account-badge { color: #c4b5fd; font-size: 10px; }
   @media (max-width: 560px) { .auth-row { flex-direction: column; align-items: stretch; } .auth-row .btn, .auth-row .mp-input { width: 100%; flex-basis: auto; } }
+
+
+  /* Compact arcade polish + HP/Game Over/High Score UI */
+  #game-wrap::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:3; border:1px solid rgba(125,211,252,.12); box-shadow:inset 0 0 80px rgba(2,6,23,.35); }
+  #hp-fill { box-shadow:0 0 8px rgba(248,113,113,.55); }
+  #mp-fill { box-shadow:0 0 8px rgba(56,189,248,.45); }
+  #exp-fill { box-shadow:0 0 8px rgba(250,204,21,.55); }
+  .score-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:rgba(250,204,21,.12); border:1px solid rgba(250,204,21,.42); color:#fde68a; font-size:10px; font-weight:700; }
+  #gameover-screen { position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:60; padding:20px; background:radial-gradient(circle at 50% 42%, rgba(127,29,29,.72), rgba(2,6,23,.94) 68%); backdrop-filter:blur(5px); }
+  .gameover-card { width:min(430px,94vw); padding:26px 22px; text-align:center; border:2px solid rgba(248,113,113,.72); border-radius:18px; background:linear-gradient(145deg,rgba(30,10,20,.96),rgba(15,23,42,.97)); box-shadow:0 0 35px rgba(239,68,68,.22), inset 0 1px 0 rgba(255,255,255,.1); animation:gameoverPop .22s ease-out; }
+  .gameover-card h2 { color:#fda4af; font-family:'Press Start 2P',monospace; font-size:clamp(18px,4vw,28px); line-height:1.4; text-shadow:0 3px 0 #7f1d1d; margin-bottom:12px; }
+  .gameover-card p { color:#cbd5e1; margin:7px 0; font-size:13px; }
+  .gameover-score { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:15px 0; }
+  .gameover-card .btn { min-width:150px; min-height:42px; margin-top:8px; }
+  @keyframes gameoverPop { from { opacity:0; transform:scale(.9) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  @media (max-width:560px) { .gameover-card { padding:22px 15px; } .gameover-card p { font-size:12px; } }
+
+
+  .shop-item { display:flex; align-items:center; gap:9px; padding:7px 4px; border-bottom:1px solid #1e293b; }
+  .shop-item-icon { width:42px; height:42px; display:grid; place-items:center; flex:0 0 42px; border-radius:10px; font-size:24px; background:radial-gradient(circle at 35% 25%,rgba(125,211,252,.28),rgba(15,23,42,.95)); border:1px solid rgba(125,211,252,.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.28); }
+  .shop-item-info { min-width:0; flex:1; line-height:1.25; }
+  .shop-item-info b { color:#facc15; }
+  .voice-nearby { color:#4ade80; font-size:9px; margin-top:3px; }
+
 </style>
 </head>
 <body>
@@ -489,6 +513,20 @@
   <div class="modal rpg-panel" id="modal-event"></div>
 </div>
 
+  <!-- Game Over + High Score overlay -->
+  <div id="gameover-screen" aria-hidden="true">
+    <div class="gameover-card">
+      <h2>GAME OVER</h2>
+      <p id="gameover-message">ฮีโร่พ่ายแพ้ในการต่อสู้</p>
+      <div class="gameover-score">
+        <span class="score-chip">คะแนนรอบนี้: <b id="gameover-score">0</b></span>
+        <span class="score-chip">สูงสุด: <b id="gameover-high-score">0</b></span>
+      </div>
+      <button class="btn red" onclick="restartAfterGameOver()">⚔️ เล่นต่อ</button>
+    </div>
+  </div>
+
+
 <script>
 // ============================================================================
 // 1. MEGA MULTI-ZONE OPEN-WORLD, MOUNTS & RPG CONFIGURATION (5,400 x 3,600)
@@ -597,18 +635,18 @@ const MOB_TYPES = [
 ];
 
 const SHOP = [
-  { id: "pot", name: "Health Potion (+130 HP)", type: "consumable", price: 20, heal: 130, mp: 0 },
-  { id: "mpot", name: "Mana Elixir (+95 MP)", type: "consumable", price: 20, heal: 0, mp: 95 },
-  { id: "mnt1", name: "Mount: Brown Warhorse (+45% SPD)", type: "mount", price: 110, mount: "Brown Warhorse" },
-  { id: "mnt2", name: "Mount: Dire Shadow Wolf (+65% SPD)", type: "mount", price: 260, mount: "Dire Shadow Wolf" },
-  { id: "mnt3", name: "Mount: Astral Sky Drake (+90% SPD)", type: "mount", price: 540, mount: "Astral Sky Drake" },
-  { id: "sw1", name: "Tempered Broadsword (+12 ATK)", type: "weapon", price: 85, atk: 12, tier: 1 },
-  { id: "sw2", name: "Inferno Claymore (+25 ATK)", type: "weapon", price: 210, atk: 25, tier: 2 },
-  { id: "sw3", name: "Astral Dragon Blade (+48 ATK)", type: "weapon", price: 480, atk: 48, tier: 3 },
-  { id: "ar1", name: "Paladin Plate (+95 HP, +8 ATK)", type: "armor", price: 165, hp: 95, atk: 8, tier: 1 },
-  { id: "ar2", name: "Astral Sovereign Armor (+210 HP, +18 ATK)", type: "armor", price: 420, hp: 210, atk: 18, tier: 2 },
-  { id: "pet1", name: "Pet: Baby Dragon (+22% DMG)", type: "pet", price: 320, pet: "Baby Dragon" },
-  { id: "pet2", name: "Pet: Shadow Wisp (+35% DMG)", type: "pet", price: 620, pet: "Shadow Wisp" }
+  { id: "pot", icon: "🧪", name: "Health Potion (+130 HP)", type: "consumable", price: 20, heal: 130, mp: 0 },
+  { id: "mpot", icon: "🔷", name: "Mana Elixir (+95 MP)", type: "consumable", price: 20, heal: 0, mp: 95 },
+  { id: "mnt1", icon: "🐎", name: "Mount: Brown Warhorse (+45% SPD)", type: "mount", price: 110, mount: "Brown Warhorse" },
+  { id: "mnt2", icon: "🐺", name: "Mount: Dire Shadow Wolf (+65% SPD)", type: "mount", price: 260, mount: "Dire Shadow Wolf" },
+  { id: "mnt3", icon: "🐉", name: "Mount: Astral Sky Drake (+90% SPD)", type: "mount", price: 540, mount: "Astral Sky Drake" },
+  { id: "sw1", icon: "⚔️", name: "Tempered Broadsword (+12 ATK)", type: "weapon", price: 85, atk: 12, tier: 1 },
+  { id: "sw2", icon: "🔥", name: "Inferno Claymore (+25 ATK)", type: "weapon", price: 210, atk: 25, tier: 2 },
+  { id: "sw3", icon: "🗡️", name: "Astral Dragon Blade (+48 ATK)", type: "weapon", price: 480, atk: 48, tier: 3 },
+  { id: "ar1", icon: "🛡️", name: "Paladin Plate (+95 HP, +8 ATK)", type: "armor", price: 165, hp: 95, atk: 8, tier: 1 },
+  { id: "ar2", icon: "🧿", name: "Astral Sovereign Armor (+210 HP, +18 ATK)", type: "armor", price: 420, hp: 210, atk: 18, tier: 2 },
+  { id: "pet1", icon: "🐲", name: "Pet: Baby Dragon (+22% DMG)", type: "pet", price: 320, pet: "Baby Dragon" },
+  { id: "pet2", icon: "👻", name: "Pet: Shadow Wisp (+35% DMG)", type: "pet", price: 620, pet: "Shadow Wisp" }
 ];
 
 const QUESTS = [
@@ -670,6 +708,18 @@ function playSfx(type) {
       g.gain.setValueAtTime(0.09, t + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.28);
       o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.28);
     });
+  } else if (type === "hurt") {
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(120, t); osc.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+    gain.gain.setValueAtTime(0.13, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.start(t); osc.stop(t + 0.16);
+  } else if (type === "gameover") {
+    osc.type = "square"; osc.frequency.setValueAtTime(392, t); osc.frequency.exponentialRampToValueAtTime(82, t + 0.72);
+    gain.gain.setValueAtTime(0.14, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+    osc.start(t); osc.stop(t + 0.72);
+  } else if (type === "start") {
+    osc.type = "triangle"; osc.frequency.setValueAtTime(330, t); osc.frequency.exponentialRampToValueAtTime(660, t + 0.18);
+    gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.start(t); osc.stop(t + 0.18);
   }
 }
 
@@ -1028,11 +1078,12 @@ let P = {
   ],
   cds: [0, 0, 0, 0], dashCd: 0, invulnT: 0,
   emote: "", emoteT: 0, slashT: 0, skillIdx: 0, hurtT: 0, walkAnim: 0,
-  micOn: false, speaking: false
+  micOn: false, speaking: false, score: 0
 };
 
 // PeerJS Smooth Online Multiplayer + PVP + WebRTC Voice State
 const PEER_PREFIX = "MINIAQW10-";
+const VOICE_HEAR_RANGE = 520;
 let netMode = "solo"; // "solo" | "host" | "client"
 let peer = null;
 let hostConn = null;
@@ -1183,10 +1234,23 @@ function attachRemoteAudioStream(peerId, stream) {
     audioEl.id = "voice-" + peerId;
     audioEl.autoplay = true;
     audioEl.playsInline = true;
+    audioEl.dataset.peerId = peerId;
+    audioEl.volume = 0;
     document.getElementById("remote-audio-pool").appendChild(audioEl);
   }
   audioEl.srcObject = stream;
   audioEl.play().catch(() => {});
+}
+
+function updateProximityVoice() {
+  document.querySelectorAll("#remote-audio-pool audio").forEach(audioEl => {
+    const pid = audioEl.dataset.peerId;
+    const rp = remotePlayers.get(pid);
+    if (!rp || rp.room !== P.room) { audioEl.volume = 0; return; }
+    const distance = Math.hypot((rp.x || 0) - P.x, (rp.y || 0) - P.y);
+    const level = Math.max(0, Math.min(1, 1 - distance / VOICE_HEAR_RANGE));
+    audioEl.volume = Math.round(level * level * 100) / 100;
+  });
 }
 
 function callPeerVoice(targetPeerId) {
@@ -1545,6 +1609,35 @@ let targetIdx = -1, targetPeerId = null, keys = {}, started = false, autoAttack 
 let comboCount = 0, comboTimer = 0, shakeT = 0, hitStopT = 0, flashT = 0, moveTarget = null, warpCooldown = 0;
 let feverT = 0, feverAnnounced = false;
 let rift = { active: false, cooldown: 18, target: null, defeated: 0, goal: 1, reward: 0 };
+let gameOver = false;
+const HIGH_SCORE_KEY = "mini_aqw_v10_high_score";
+function getHighScore() { return Number(localStorage.getItem(HIGH_SCORE_KEY) || 0); }
+function updateHighScore() {
+  const best = Math.max(getHighScore(), Math.floor(P.score || 0));
+  try { localStorage.setItem(HIGH_SCORE_KEY, String(best)); } catch (e) {}
+  return best;
+}
+function addScore(points) {
+  P.score = Math.max(0, Math.floor((P.score || 0) + points));
+  updateHighScore();
+}
+function showGameOver() {
+  if (gameOver) return;
+  gameOver = true; started = false; keys = {}; moveTarget = null; autoAttack = false;
+  const best = updateHighScore();
+  document.getElementById("gameover-score").textContent = P.score || 0;
+  document.getElementById("gameover-high-score").textContent = best;
+  document.getElementById("gameover-screen").style.display = "flex";
+  document.getElementById("gameover-screen").setAttribute("aria-hidden", "false");
+  playSfx("gameover");
+}
+function restartAfterGameOver() {
+  gameOver = false; started = true; P.hp = P.maxHp; P.mp = P.maxMp; P.score = 0;
+  comboCount = 0; comboTimer = 0; P.x = 1350; P.y = 900;
+  document.getElementById("gameover-screen").style.display = "none";
+  document.getElementById("gameover-screen").setAttribute("aria-hidden", "true");
+  spawnRoom("center"); playSfx("start"); saveGame();
+}
 
 function recalc() {
   const c = CLASSES[P.cls];
@@ -1562,6 +1655,7 @@ let currentAccount = "guest";
 let autoSaveT = 0;
 function accountStorageKey() { return `mini_aqw_v10_account_${currentAccount}`; }
 function saveGame() {
+  updateHighScore();
   if (!currentAccount || currentAccount === "guest") return;
   try { localStorage.setItem(accountStorageKey(), JSON.stringify({ version: 2, savedAt: Date.now(), player: P })); } catch(e) {}
 }
@@ -1814,6 +1908,8 @@ function updateBossHud() {
 
 function enterWorldUI(roleLabel, badgeLabel) {
   initAudio();
+  gameOver = false;
+  document.getElementById("gameover-screen").style.display = "none";
   const hasSave = loadGame();
   if (!hasSave) {
     P.name = document.getElementById("hero-name").value.trim() || P.name;
@@ -1840,6 +1936,7 @@ function enterWorldUI(roleLabel, badgeLabel) {
   updateSkillLabels();
   spawnRoom("center");
   started = true;
+  playSfx("start");
   if (netMode !== "solo") {
     sendNetPacket({ type: "player_state", data: buildPlayerSnapshot() });
   }
@@ -2080,6 +2177,8 @@ function grantMonsterReward(kind, mobLvl, mx, my, monster = null) {
   const goldVal = Math.round(t.gold * lvlMult);
   const eliteMult = monster && monster.elite ? 2.25 : 1;
   const expVal = Math.round(t.exp * lvlMult * eliteMult);
+  addScore(Math.max(10, Math.round(expVal * 0.35)));
+  playSfx("coin");
 
   lootDrops.push({ type: "gold", val: Math.round(goldVal * eliteMult), x: mx - 16, y: my, bob: 0 });
   if (monster && monster.elite) {
@@ -2178,6 +2277,19 @@ function toggleModal(which) {
   });
 }
 
+function itemIcon(it) {
+  if (it && it.icon) return it.icon;
+  if (it && it.type === "weapon") return "⚔️";
+  if (it && it.type === "armor") return "🛡️";
+  if (it && it.type === "consumable") return "🧪";
+  if (it && it.type === "mount") return "🐎";
+  if (it && it.type === "pet") return "🐾";
+  return "✦";
+}
+function shopItemMarkup(it, i) {
+  return `<div class="shop-item"><div class="shop-item-icon" role="img" aria-label="${it.name}">${itemIcon(it)}</div><div class="shop-item-info"><div>${it.name}</div><div><b>${it.price}G</b> <span style="color:#94a3b8;font-size:10px;">${it.type === "weapon" ? "อาวุธ" : it.type === "armor" ? "ชุดเกราะ" : it.type === "mount" ? "พาหนะ" : it.type === "pet" ? "สัตว์เลี้ยง" : "ไอเทม"}</span></div></div><button class="btn green" onclick="buyShop(${i})">ซื้อ</button></div>`;
+}
+
 function renderModal(k) {
   const el = document.getElementById("modal-" + k);
   if (k === "event") {
@@ -2197,10 +2309,10 @@ function renderModal(k) {
       <div style="display:flex;gap:6px;margin-bottom:8px;">
         <button class="btn active" style="flex:1" onclick="forge('w')">🔨 ตีบวกอาวุธ (${40+P.wPlus*35}G)</button>
         <button class="btn active" style="flex:1" onclick="forge('a')">🔨 ตีบวกเกราะ (${40+P.aPlus*35}G)</button>
-      </div>` + P.inv.map((it, i) => `<div class="item-row"><span>${it.name} <b>x${it.qty||1}</b></span><button class="btn" onclick="useInv(${i})">สวมใส่/ใช้</button></div>`).join("");
+      </div>` + P.inv.map((it, i) => `<div class="shop-item"><div class="shop-item-icon">${itemIcon(it)}</div><div class="shop-item-info">${it.name} <b>x${it.qty||1}</b></div><button class="btn" onclick="useInv(${i})">สวมใส่/ใช้</button></div>`).join("");
   } else if (k === "shop") {
-    el.innerHTML = `<h3>🛒 Battleon Shop (ทอง: <span style="color:#facc15">${P.gold}G</span>) <button class="btn" onclick="toggleModal('shop')">X</button></h3>` +
-      SHOP.map((it, i) => `<div class="item-row"><span>${it.name} <b style="color:#facc15">(${it.price}G)</b></span><button class="btn green" onclick="buyShop(${i})">ซื้อ</button></div>`).join("");
+    el.innerHTML = `<h3>🛒 Battleon Shop (ทอง: <span style="color:#facc15">${P.gold}G</span>) <button class="btn" onclick="toggleModal('shop')">X</button></h3>
+      <div class="voice-nearby">🛍️ อาวุธ ชุดเกราะ ยา พาหนะ และสัตว์เลี้ยง • แตะซื้อเพื่อเก็บเข้ากระเป๋า</div>` + SHOP.map(shopItemMarkup).join("");
   } else if (k === "stats") {
     el.innerHTML = `<h3>📊 Stats & Titles (แต้ม: <span style="color:#4ade80">${P.statPts}</span>) <button class="btn" onclick="toggleModal('stats')">X</button></h3>
       <div style="margin-bottom:8px;">STR:${P.stats.str} | INT:${P.stats.int} | AGI:${P.stats.agi} | VIT:${P.stats.vit}</div>
@@ -2228,8 +2340,12 @@ function forge(slot) {
 }
 function buyShop(i) {
   const it = SHOP[i];
-  if (P.gold < it.price) return;
+  if (P.gold < it.price) {
+    addChat(`<span style="color:#fb7185">[Shop] ทองไม่พอสำหรับ ${it.name}</span>`);
+    return;
+  }
   P.gold -= it.price;
+  addChat(`<span style="color:#4ade80">[Shop] ซื้อ ${itemIcon(it)} ${it.name} สำเร็จ</span>`);
   const ex = P.inv.find(x => x.id === it.id);
   if (ex) ex.qty = (ex.qty || 1) + 1;
   else P.inv.push({ ...it, qty: 1 });
@@ -2332,6 +2448,7 @@ cv.addEventListener("mousedown", e => {
 });
 
 window.addEventListener("keydown", e => {
+  if (gameOver && e.code !== "Enter") return;
   if (document.activeElement.tagName === "INPUT") {
     if (e.code === "Escape") document.activeElement.blur();
     return;
@@ -2498,6 +2615,8 @@ function update(dt, elapsed) {
     }
   }
 
+  updateProximityVoice();
+
   monsters.forEach(m => {
     const t = MOB_TYPES[m.kind];
     if (m.dead) {
@@ -2534,10 +2653,10 @@ function update(dt, elapsed) {
         if (P.invulnT <= 0) {
           P.hp = Math.max(0, P.hp - m.atk);
           P.hurtT = 0.2;
+          playSfx("hurt");
           addFloat(P.x, P.y - 75, `-${m.atk}`, "#fb7185", 15);
           if (P.hp <= 0) {
-            P.hp = P.maxHp; P.mp = P.maxMp; P.x = 1350; P.y = 900; comboCount = 0; checkSubZoneChange();
-            addFloat(P.x, P.y - 98, "RESPAWNED!", "#fb923c", 17);
+            showGameOver();
           }
         } else addFloat(P.x, P.y - 75, "DODGE!", "#38bdf8", 14);
       }
@@ -2571,14 +2690,14 @@ function update(dt, elapsed) {
   const c = CLASSES[P.cls];
   document.getElementById("p-lvl-badge").textContent = P.lvl;
   document.getElementById("p-name-tag").textContent = `[${P.title}] ${P.name}${currentAccount !== "guest" ? " • " + currentAccount : " • Guest"}`;
-  document.getElementById("hp-fill").style.width = `${(P.hp / P.maxHp) * 100}%`;
+  document.getElementById("hp-fill").style.width = `${Math.max(0, Math.min(100, (P.hp / P.maxHp) * 100))}%`;
   document.getElementById("hp-txt").textContent = `${P.hp}/${P.maxHp}`;
   document.getElementById("mp-fill").style.width = `${(P.mp / P.maxMp) * 100}%`;
   document.getElementById("mp-txt").textContent = `${Math.floor(P.mp)}/${P.maxMp}`;
   document.getElementById("exp-fill").style.width = `${(P.exp / P.nextExp) * 100}%`;
   document.getElementById("coord-txt").textContent = `X: ${Math.round(P.x)} Y: ${Math.round(P.y)}`;
   document.getElementById("stats-bar").textContent =
-    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • ${P.inDungeon ? "🏰 Trial Dungeon" : "Mount: " + (P.mounted ? P.mount : "Off")}`;
+    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • Score ${P.score || 0} • ${P.inDungeon ? "🏰 Trial Dungeon" : "Mount: " + (P.mounted ? P.mount : "Off")}`;
 
   const cdMax = [0.38, 2.4, 4.8, 9.5];
   for (let i = 0; i < 4; i++) document.getElementById("cd-" + i).style.height = `${(P.cds[i] / cdMax[i]) * 100}%`;
