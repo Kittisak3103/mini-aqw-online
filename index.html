@@ -332,6 +332,14 @@
     .round-orbs { bottom: 8px; }
   }
 
+  .auth-box { max-width: 720px; width: 100%; padding: 12px; border: 1px solid rgba(167,139,250,.62); border-radius: 12px; background: linear-gradient(145deg, rgba(49,27,78,.72), rgba(15,23,42,.92)); }
+  .auth-title { color: #e9d5ff; font-weight: 700; font-size: 12px; margin-bottom: 7px; }
+  .auth-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .auth-row .mp-input { flex: 1 1 130px; min-width: 0; }
+  .auth-row .btn { min-height: 40px; }
+  #auth-status { min-height: 17px; margin-top: 6px; text-align: center; color: #facc15; font-size: 11px; }
+  #account-badge { color: #c4b5fd; font-size: 10px; }
+  @media (max-width: 560px) { .auth-row { flex-direction: column; align-items: stretch; } .auth-row .btn, .auth-row .mp-input { width: 100%; flex-basis: auto; } }
 </style>
 </head>
 <body>
@@ -346,6 +354,18 @@
     <div class="lobby-badges"><span>✦ 4 คลาสฮีโร่</span><span>✦ 4 โลกแฟนตาซี</span><span>✦ Rift Hunt</span><span>✦ เล่นแนวตั้ง/แนวนอน</span></div>
 
     <div class="class-grid" id="class-grid"></div>
+
+    <div class="auth-box">
+      <div class="auth-title">🔐 บัญชีผู้เล่น • เซฟอัตโนมัติในเครื่องนี้</div>
+      <div class="auth-row">
+        <input id="auth-user" class="mp-input" maxlength="18" placeholder="ชื่อผู้ใช้">
+        <input id="auth-pass" class="mp-input" maxlength="32" type="password" placeholder="รหัสผ่าน">
+        <button class="btn purple" onclick="registerAccount()">สมัครสมาชิก</button>
+        <button class="btn blue" onclick="loginAccount()">เข้าสู่ระบบ</button>
+        <button class="btn green" onclick="continueGuestGame()">ทดลองเล่น Guest</button>
+      </div>
+      <div id="auth-status">สมัครสมาชิกเพื่อแยกโปรไฟล์และเซฟอัตโนมัติ หรือกด Guest เพื่อเล่นโดยไม่สมัคร</div>
+    </div>
 
     <div class="mp-box">
       <div style="font-size:12px; color:#38bdf8; font-weight:700;">🌐 โหมดเล่นออนไลน์ข้ามเครื่อง + ระบบเปิดไมค์พูดคุย + โหมด PVP</div>
@@ -395,6 +415,7 @@
     <button class="btn" id="auto-btn" onclick="toggleAuto()">🤖 Auto [T]</button>
     <button class="btn" id="mic-btn" onclick="toggleMic()">🔇 ไมค์ [M]</button>
     <button class="btn" id="sfx-btn" onclick="toggleAudio()">🔊 SFX</button>
+    <button class="btn purple" id="dungeon-btn" onclick="toggleClassDungeon()">🏰 Trial Dungeon</button>
     <button class="btn" onclick="nextRoom(1)">🌀 World &gt;</button>
   </div>
 
@@ -514,10 +535,29 @@ const CLASSES = [
     skills: ["Twin Fang", "Shadow Blink", "Blade Tempest", "Phantom Execution"]
   },
   {
-    name: "Forest Ranger (นักธนู)",
-    color: "#15803d", trim: "#854d0e", hair: "#9a3412", skin: "#f6c89f",
-    hp: 155, mp: 120, atk: 21, spd: 330, wType: "bow", shield: false,
+    name: "Forest Ranger (นักธนู)", role: "ระยะไกล • คุมพื้นที่", color: "#15803d", trim: "#854d0e", hair: "#9a3412", skin: "#f6c89f",
+    hp: 155, mp: 120, atk: 21, spd: 330, wType: "bow", shield: false, ranged: true, mainStat: "str",
     skills: ["Piercing Arrow", "Volley Shot", "Arrow Rain", "Nature's Wrath"]
+  },
+  {
+    name: "Paladin Guardian (ผู้พิทักษ์)", role: "แทงก์ • ปกป้องทีม", color: "#f59e0b", trim: "#fef3c7", hair: "#92400e", skin: "#f6c89f",
+    hp: 240, mp: 105, atk: 18, spd: 250, wType: "lance", shield: true, ranged: false, mainStat: "str",
+    skills: ["Radiant Thrust", "Sanctuary Wall", "Holy Quake", "Guardian's Oath"]
+  },
+  {
+    name: "Spirit Summoner (ผู้เรียกวิญญาณ)", role: "ซัพพอร์ต • อัญเชิญ", color: "#06b6d4", trim: "#a5f3fc", hair: "#164e63", skin: "#f6c89f",
+    hp: 150, mp: 220, atk: 17, spd: 275, wType: "orb", shield: false, ranged: true, mainStat: "int",
+    skills: ["Spirit Bolt", "Wisp Guard", "Soul Bloom", "Ancient Eidolon"]
+  },
+  {
+    name: "Mystic Monk (นักสู้ลมปราณ)", role: "ประชิด • คอมโบเร็ว", color: "#ea580c", trim: "#fed7aa", hair: "#292524", skin: "#f6c89f",
+    hp: 175, mp: 130, atk: 23, spd: 390, wType: "fist", shield: false, ranged: false, mainStat: "str",
+    skills: ["Iron Palm", "Wind Step", "Dragon Flurry", "Heaven Breaker"]
+  },
+  {
+    name: "Void Scythe Reaper (ยมทูตแห่งห้วงมิติ)", role: "เวทมืด • ดาเมจระยะกลาง", color: "#a855f7", trim: "#e9d5ff", hair: "#312e81", skin: "#f6c89f",
+    hp: 140, mp: 195, atk: 22, spd: 310, wType: "scythe", shield: false, ranged: true, mainStat: "int",
+    skills: ["Grave Arc", "Soul Blink", "Black Spiral", "Eventide Collapse"]
   }
 ];
 
@@ -545,7 +585,15 @@ const MOB_TYPES = [
   { name: "Shadow Reaper", baseHp: 310, baseAtk: 25, exp: 155, gold: 72, color: "#c084fc", dark: "#581c87", kind: "reaper", scale: 3.6 },
   { name: "Void Lich Lord [BOSS]", baseHp: 1200, baseAtk: 42, exp: 620, gold: 310, color: "#a855f7", dark: "#3b0764", kind: "lord", scale: 5.0, boss: true },
   { name: "Magma Golem", baseHp: 440, baseAtk: 34, exp: 225, gold: 105, color: "#f97316", dark: "#7c2d12", kind: "golem", scale: 4.1 },
-  { name: "Astral Dragon [RAID BOSS]", baseHp: 2100, baseAtk: 56, exp: 1150, gold: 560, color: "#38bdf8", dark: "#0369a1", kind: "dragon", scale: 5.6, boss: true }
+  { name: "Astral Dragon [RAID BOSS]", baseHp: 2100, baseAtk: 56, exp: 1150, gold: 560, color: "#38bdf8", dark: "#0369a1", kind: "dragon", scale: 5.6, boss: true },
+  { name: "Aegis Training Sentinel", baseHp: 420, baseAtk: 20, exp: 180, gold: 90, color: "#f59e0b", dark: "#92400e", kind: "class_paladin", scale: 3.9, classTrial: 0 },
+  { name: "Wispbound Echo", baseHp: 330, baseAtk: 24, exp: 190, gold: 100, color: "#22d3ee", dark: "#155e75", kind: "class_summoner", scale: 3.7, classTrial: 1 },
+  { name: "Iron Palm Adept", baseHp: 390, baseAtk: 30, exp: 210, gold: 110, color: "#fb923c", dark: "#9a3412", kind: "class_monk", scale: 3.6, classTrial: 2 },
+  { name: "Eventide Harvester", baseHp: 460, baseAtk: 34, exp: 240, gold: 125, color: "#c084fc", dark: "#581c87", kind: "class_reaper", scale: 4.0, classTrial: 3 },
+  { name: "Radiant Bastion", baseHp: 520, baseAtk: 28, exp: 260, gold: 135, color: "#fde68a", dark: "#b45309", kind: "class_guardian", scale: 4.2, classTrial: 4 },
+  { name: "Astral Wisp Queen", baseHp: 440, baseAtk: 35, exp: 260, gold: 135, color: "#67e8f9", dark: "#0e7490", kind: "class_spirit", scale: 4.0, classTrial: 5 },
+  { name: "Storm Fist Master", baseHp: 480, baseAtk: 40, exp: 280, gold: 150, color: "#fdba74", dark: "#c2410c", kind: "class_monk_boss", scale: 4.1, classTrial: 6 },
+  { name: "Void Executioner", baseHp: 620, baseAtk: 44, exp: 320, gold: 180, color: "#d8b4fe", dark: "#6b21a8", kind: "class_void", scale: 4.3, classTrial: 7 }
 ];
 
 const SHOP = [
@@ -680,6 +728,22 @@ function renderChibiPixelHero(g, clsIdx, opts = {}) {
     px(g, -4, -12, 8, 7, "#1e293b");
     px(g, -3, -11, 6, 4, "#334155");
     px(g, -4, -6, 8, 2, "#78350f");
+  } else if (clsIdx === 4) {
+    // Paladin gold cuirass
+    px(g, -7, -13, 14, 10, "#0f172a"); px(g, -6, -12, 12, 8, "#b45309");
+    px(g, -4, -11, 8, 5, "#f59e0b"); px(g, -1, -12, 2, 8, "#fef3c7");
+  } else if (clsIdx === 5) {
+    // Spirit Summoner cyan robe
+    px(g, -6, -14, 12, 11, "#0f172a"); px(g, -5, -13, 10, 9, "#0891b2");
+    px(g, -3, -12, 6, 7, "#22d3ee"); px(g, -5, -5, 10, 2, "#a5f3fc");
+  } else if (clsIdx === 6) {
+    // Mystic Monk orange wraps
+    px(g, -5, -13, 10, 9, "#0f172a"); px(g, -4, -12, 8, 7, "#c2410c");
+    px(g, -5, -8, 10, 2, "#fed7aa"); px(g, -1, -12, 2, 7, "#fb923c");
+  } else if (clsIdx === 7) {
+    // Void Reaper violet mantle
+    px(g, -7, -15, 14, 12, "#0f172a"); px(g, -6, -14, 12, 10, "#581c87");
+    px(g, -3, -13, 6, 8, "#a855f7"); px(g, -6, -6, 12, 2, "#e9d5ff");
   } else {
     // Forest Ranger Green Tunic + Quiver
     px(g, -7, -14, 3, 7, "#0f172a");
@@ -721,6 +785,24 @@ function renderChibiPixelHero(g, clsIdx, opts = {}) {
     px(g, -5, hy + 1, 10, 9, "#1e293b");
     px(g, -3, hy + 4, 7, 3, skin);
     px(g, -3, hy + 7, 7, 3, "#0f172a");
+  } else if (clsIdx === 4) {
+    // Paladin helm and crest
+    px(g, -7, hy, 14, 10, "#0f172a"); px(g, -6, hy + 1, 12, 8, "#f59e0b");
+    px(g, -2, hy - 3, 4, 4, "#fef3c7"); px(g, 4, hy + 4, 2, 2, "#0f172a");
+  } else if (clsIdx === 5) {
+    // Spirit veil and cyan gem
+    px(g, -7, hy, 14, 4, "#0f172a"); px(g, -6, hy + 1, 12, 3, "#164e63");
+    px(g, -2, hy - 4, 4, 4, "#0f172a"); px(g, -1, hy - 3, 2, 2, "#67e8f9");
+    px(g, -5, hy + 7, 10, 3, "#cffafe");
+  } else if (clsIdx === 6) {
+    // Monk headband
+    px(g, -7, hy + 2, 14, 3, "#0f172a"); px(g, -6, hy + 3, 12, 1, "#f97316");
+    px(g, 5, hy + 3, 6, 2, "#fed7aa");
+  } else if (clsIdx === 7) {
+    // Void hood and horns
+    px(g, -7, hy, 14, 10, "#0f172a"); px(g, -6, hy + 1, 12, 8, "#312e81");
+    px(g, -7, hy - 3, 3, 4, "#a855f7"); px(g, 4, hy - 3, 3, 4, "#a855f7");
+    px(g, -2, hy + 5, 5, 2, "#e9d5ff");
   } else {
     // Ranger Hood / Hair with Red Feather (5th sprite in row 1)
     px(g, -5, hy, 10, 4, "#78350f");
@@ -763,6 +845,18 @@ function renderChibiPixelHero(g, clsIdx, opts = {}) {
     // Twin Ninja Daggers
     px(g, -1, -11, 3, 9, "#0f172a");
     px(g, 0, -10, 1, 7, wCol);
+  } else if (c.wType === "lance") {
+    px(g, 0, -20, 2, 23, "#0f172a"); px(g, 1, -19, 1, 21, "#fef3c7");
+    px(g, -2, -21, 6, 3, "#0f172a"); px(g, -1, -20, 4, 1, "#f59e0b");
+  } else if (c.wType === "orb") {
+    px(g, 0, -15, 2, 17, "#0f172a"); px(g, 0, -14, 1, 15, "#164e63");
+    px(g, -3, -18, 7, 7, "#0f172a"); px(g, -2, -17, 5, 5, "#67e8f9"); px(g, -1, -16, 2, 2, "#ecfeff");
+  } else if (c.wType === "fist") {
+    px(g, -3, -12, 7, 7, "#0f172a"); px(g, -2, -11, 5, 5, "#fb923c"); px(g, 1, -15, 3, 4, "#fed7aa");
+    px(g, -4, -5, 8, 2, "#fed7aa");
+  } else if (c.wType === "scythe") {
+    px(g, 0, -18, 2, 21, "#0f172a"); px(g, 1, -17, 1, 19, "#e9d5ff");
+    px(g, 2, -20, 8, 3, "#0f172a"); px(g, 4, -19, 6, 1, "#a855f7"); px(g, 7, -17, 3, 2, "#e9d5ff");
   } else {
     // Knight Broadsword with Gold Hilt
     px(g, -2, -2, 6, 2, "#0f172a");
@@ -907,7 +1001,8 @@ CLASSES.forEach((c, i) => {
   const info = document.createElement("div");
   info.innerHTML = `<strong style="color:${c.color}; font-size:12.5px;">${c.name}</strong>
     <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">HP ${c.hp} | MP ${c.mp} | ATK ${c.atk}</div>
-    <div style="font-size:10px;color:#94a3b8;margin-top:1px;">ULT: ${c.skills[3]}</div>`;
+    <div style="font-size:10px;color:#94a3b8;margin-top:1px;">${c.role || "สมดุลรอบด้าน"}</div>
+    <div style="font-size:10px;color:#64748b;margin-top:1px;">ULT: ${c.skills[3]}</div>`;
 
   div.appendChild(previewCv);
   div.appendChild(info);
@@ -924,7 +1019,7 @@ let P = {
   lvl: 1, exp: 0, nextExp: 100, gold: 180, statPts: 0, stats: { str: 0, int: 0, agi: 0, vit: 0 },
   rank: 1, cp: 0, hp: 190, maxHp: 190, mp: 95, maxMp: 95, atk: 21,
   wPlus: 0, aPlus: 0, wAtk: 0, wTier: 0, aHp: 0, aAtk: 0, aTier: 0,
-  pet: "None", mount: "Brown Warhorse", mounted: false, pvp: false,
+  pet: "None", mount: "Brown Warhorse", mounted: false, pvp: false, inDungeon: false,
   title: "Adventurer", titles: ["Adventurer"], qIdx: 0, qProg: 0,
   inv: [
     { id: "pot", name: "Health Potion (+130 HP)", type: "consumable", heal: 130, mp: 0, qty: 4 },
@@ -1455,7 +1550,7 @@ function recalc() {
   const c = CLASSES[P.cls];
   P.maxHp = c.hp + (P.lvl - 1) * 26 + P.stats.vit * 18 + P.aHp + P.aPlus * 20;
   P.maxMp = c.mp + (P.lvl - 1) * 14 + P.stats.int * 15;
-  const mainStat = P.cls === 1 ? P.stats.int : P.stats.str;
+  const mainStat = CLASSES[P.cls].mainStat === "int" ? P.stats.int : P.stats.str;
   P.atk = c.atk + (P.lvl - 1) * 3.5 + mainStat * 2.5 + (P.rank - 1) * 2 + P.wAtk + P.wPlus * 5 + P.aAtk;
   P.atk = Math.round(P.atk);
   P.hp = Math.min(P.hp, P.maxHp);
@@ -1463,18 +1558,52 @@ function recalc() {
   drawPortrait();
 }
 
-function saveGame() { localStorage.setItem("mini_aqw_v10_megaworld", JSON.stringify(P)); }
+let currentAccount = "guest";
+let autoSaveT = 0;
+function accountStorageKey() { return `mini_aqw_v10_account_${currentAccount}`; }
+function saveGame() {
+  if (!currentAccount || currentAccount === "guest") return;
+  try { localStorage.setItem(accountStorageKey(), JSON.stringify({ version: 2, savedAt: Date.now(), player: P })); } catch(e) {}
+}
 function loadGame() {
-  const raw = localStorage.getItem("mini_aqw_v10_megaworld");
-  if (raw) {
-    try {
-      const saved = JSON.parse(raw);
-      delete saved.micOn;
-      delete saved.speaking;
-      delete saved.pvp;
-      Object.assign(P, saved);
-    } catch(e){}
-  }
+  if (!currentAccount || currentAccount === "guest") return false;
+  const raw = localStorage.getItem(accountStorageKey());
+  if (!raw) return false;
+  try {
+    const saved = JSON.parse(raw);
+    const player = saved.player || saved;
+    delete player.micOn; delete player.speaking; delete player.pvp;
+    Object.assign(P, player);
+    return true;
+  } catch(e) { return false; }
+}
+function authStatus(msg, color = "#facc15") {
+  const el = document.getElementById("auth-status"); if (el) { el.textContent = msg; el.style.color = color; }
+}
+function authInputValues() {
+  return { user: (document.getElementById("auth-user").value || "").trim().toLowerCase(), pass: document.getElementById("auth-pass").value || "" };
+}
+function registerAccount() {
+  const { user, pass } = authInputValues();
+  if (!/^[a-z0-9_\-]{3,18}$/.test(user) || pass.length < 4) return authStatus("⚠️ ชื่อผู้ใช้ 3-18 ตัว (a-z, 0-9, _, -) และรหัสผ่านอย่างน้อย 4 ตัว", "#fb7185");
+  const key = `mini_aqw_user_${user}`;
+  if (localStorage.getItem(key)) return authStatus("⚠️ ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาเข้าสู่ระบบ", "#fb7185");
+  localStorage.setItem(key, JSON.stringify({ user, pass, createdAt: Date.now() }));
+  currentAccount = user;
+  authStatus(`✅ สมัครสมาชิก ${user} สำเร็จ เซฟจะผูกกับบัญชีนี้`, "#4ade80");
+}
+function loginAccount() {
+  const { user, pass } = authInputValues();
+  let record = null;
+  try { record = JSON.parse(localStorage.getItem(`mini_aqw_user_${user}`) || "null"); } catch(e) {}
+  if (!record || record.pass !== pass) return authStatus("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", "#fb7185");
+  currentAccount = user;
+  authStatus(`✅ เข้าสู่ระบบ ${user} แล้ว • พร้อมโหลดเซฟอัตโนมัติ`, "#4ade80");
+}
+function continueGuestGame() {
+  currentAccount = "guest";
+  authStatus("🎮 Guest Trial: เล่นได้ทันที แต่จะไม่เก็บเซฟถาวร", "#facc15");
+  startSoloGame();
 }
 
 function serializeMonsters() {
@@ -1490,6 +1619,7 @@ function serializeMonsters() {
 }
 
 function spawnRoom(entrySide = "center") {
+  P.inDungeon = false;
   const r = ROOMS[P.room];
   generateMapLayout(P.room);
 
@@ -1550,8 +1680,49 @@ function spawnRoom(entrySide = "center") {
   updateBossHud();
 }
 
+function updateDungeonButton() {
+  const b = document.getElementById("dungeon-btn");
+  if (!b) return;
+  b.textContent = P.inDungeon ? "🚪 ออกจากดันเจี้ยน" : "🏰 Trial Dungeon";
+  b.classList.toggle("active", P.inDungeon);
+}
+function spawnClassDungeon() {
+  P.inDungeon = true;
+  P.x = 1350; P.y = 900; cam.x = P.x; cam.y = P.y;
+  moveTarget = null; lootDrops = []; vfxList = []; particles = []; monsters = [];
+  worldProps = []; worldObstacles = []; worldDecor = [];
+  const trialKinds = [10, 11, 12, 13, 14, 15, 16, 17];
+  const positions = [[780,560],[1180,500],[1580,560],[1940,700],[1940,1120],[1580,1300],[1180,1340],[780,1180]];
+  trialKinds.forEach((kind, i) => {
+    const t = MOB_TYPES[kind];
+    const lvl = Math.max(1, P.lvl + 2 + (i % 3));
+    const scale = 1 + (lvl - 1) * .12;
+    const maxHp = Math.round(t.baseHp * scale);
+    monsters.push({ kind, lvl, atk: Math.round(t.baseAtk * scale), x: positions[i][0], y: positions[i][1], homeX: positions[i][0], homeY: positions[i][1], hp: maxHp, maxHp, dead: false, resp: 0, atkCd: 1.2, hurtT: 0, phase: i * .8, facing: -1, elite: true, classTrial: i });
+  });
+  rift.active = false; document.getElementById("rift-hud").style.display = "none";
+  lastSubZoneId = -1; updateDungeonButton();
+  const badge = document.getElementById("room-badge"); if (badge) badge.textContent = "🏰 Class Trial Dungeon • 8 Trials";
+  const banner = document.getElementById("zone-banner"); banner.textContent = "🏰 Class Trial Dungeon: ทดสอบสกิลทั้ง 8 สาย"; banner.style.opacity = "1";
+  clearTimeout(zoneBannerTimer); zoneBannerTimer = setTimeout(() => banner.style.opacity = "0", 3200);
+  targetIdx = 0; updateBossHud();
+  addChat(`<span style="color:#c084fc">[DUNGEON] เข้าสู่ Class Trial Dungeon — มอนสเตอร์ประจำสายทั้ง 8 รอทดสอบคุณอยู่!</span>`);
+}
+function toggleClassDungeon() {
+  if (!started) return;
+  if (netMode !== "solo") {
+    addChat(`<span style="color:#facc15">[DUNGEON] Class Trial Dungeon ใช้โหมด Solo เพื่อให้การทดสอบสกิลทั้ง 8 สายทำงานครบถ้วน</span>`);
+    return;
+  }
+  if (P.inDungeon) { P.inDungeon = false; spawnRoom("center"); addChat(`<span style="color:#38bdf8">[DUNGEON] กลับสู่โลกหลักแล้ว</span>`); }
+  else { spawnClassDungeon(); }
+  updateDungeonButton(); saveGame();
+}
+
 let zoneBannerTimer = null;
 function checkSubZoneChange() {
+  if (P.inDungeon) return;
+
   const sz = getSubZoneAt(P.x, P.y);
   const r = ROOMS[P.room];
   const bonusTxt = r.lvlBonus > 0 ? ` (+${r.lvlBonus})` : "";
@@ -1590,6 +1761,7 @@ function startRiftHunt() {
 }
 
 function updateRift(dt) {
+  if (P.inDungeon) return;
   if (!rift.active) {
     rift.cooldown -= dt;
     if (rift.cooldown <= 0) startRiftHunt();
@@ -1642,10 +1814,15 @@ function updateBossHud() {
 
 function enterWorldUI(roleLabel, badgeLabel) {
   initAudio();
-  loadGame();
-  P.name = document.getElementById("hero-name").value.trim() || P.name;
-  P.cls = selClass;
-  recalc(); P.hp = P.maxHp; P.mp = P.maxMp;
+  const hasSave = loadGame();
+  if (!hasSave) {
+    P.name = document.getElementById("hero-name").value.trim() || P.name;
+    P.cls = selClass;
+    recalc(); P.hp = P.maxHp; P.mp = P.maxMp;
+  } else {
+    selClass = P.cls;
+    recalc();
+  }
   document.getElementById("lobby").style.display = "none";
   document.getElementById("hud-portrait").style.display = "flex";
   document.getElementById("hud-top").style.display = "flex";
@@ -1796,7 +1973,7 @@ function castSkill(idx) {
   }
 
   const isAoe = idx >= 2;
-  const range = (P.cls === 1 || P.cls === 3) ? 460 : (isAoe ? 275 : 195);
+  const range = CLASSES[P.cls].ranged ? (isAoe ? 500 : 460) : (isAoe ? 275 : 195);
 
   // 1) PVP Damage against opposing players who have PVP enabled
   if (P.pvp && netMode !== "solo") {
@@ -1945,6 +2122,7 @@ function grantMonsterReward(kind, mobLvl, mx, my, monster = null) {
 function jump() { if (P.z <= 0) P.vz = 560; }
 function cycleClass() { P.cls = (P.cls + 1) % CLASSES.length; recalc(); updateSkillLabels(); saveGame(); }
 function nextRoom(dir = 1) {
+  if (P.inDungeon) { toggleClassDungeon(); return; }
   P.room = (P.room + dir + ROOMS.length) % ROOMS.length;
   spawnRoom(dir > 0 ? "left" : "right");
   addChat(`<span style="color:#94a3b8">[Warp] วาร์ปสู่โลก ${ROOMS[P.room].title}</span>`);
@@ -2204,6 +2382,8 @@ function loop(now) {
 }
 
 function update(dt, elapsed) {
+  autoSaveT += dt;
+  if (autoSaveT >= 5) { autoSaveT = 0; saveGame(); }
   if (P.micOn && micAnalyser && micDataArray) {
     micAnalyser.getByteFrequencyData(micDataArray);
     let sum = 0;
@@ -2249,8 +2429,8 @@ function update(dt, elapsed) {
   }
 
   if (warpCooldown > 0) warpCooldown -= dt;
-  if (P.x <= 125 && Math.abs(P.y - 900) < 160 && warpCooldown <= 0) { warpCooldown = 0.9; nextRoom(-1); return; }
-  if (P.x >= WORLD_W - 125 && Math.abs(P.y - 900) < 160 && warpCooldown <= 0) { warpCooldown = 0.9; nextRoom(1); return; }
+  if (!P.inDungeon && P.x <= 125 && Math.abs(P.y - 900) < 160 && warpCooldown <= 0) { warpCooldown = 0.9; nextRoom(-1); return; }
+  if (!P.inDungeon && P.x >= WORLD_W - 125 && Math.abs(P.y - 900) < 160 && warpCooldown <= 0) { warpCooldown = 0.9; nextRoom(1); return; }
 
   if (P.z > 0 || P.vz > 0) { P.vz -= 1650 * dt; P.z = Math.max(0, P.z + P.vz * dt); }
   P.cds = P.cds.map(c => Math.max(0, c - dt));
@@ -2275,7 +2455,7 @@ function update(dt, elapsed) {
     if (!m || m.dead) { cycleTarget(); m = monsters[targetIdx]; }
     if (m && !m.dead) {
       const d = Math.hypot(m.x - P.x, m.y - P.y);
-      const r = (P.cls === 1 || P.cls === 3) ? 400 : 155;
+      const r = CLASSES[P.cls].ranged ? 400 : 155;
       if (d > r) {
         const ax = P.x + ((m.x - P.x) / d) * spd * dt;
         const ay = P.y + ((m.y - P.y) / d) * spd * dt;
@@ -2390,7 +2570,7 @@ function update(dt, elapsed) {
 
   const c = CLASSES[P.cls];
   document.getElementById("p-lvl-badge").textContent = P.lvl;
-  document.getElementById("p-name-tag").textContent = `[${P.title}] ${P.name}`;
+  document.getElementById("p-name-tag").textContent = `[${P.title}] ${P.name}${currentAccount !== "guest" ? " • " + currentAccount : " • Guest"}`;
   document.getElementById("hp-fill").style.width = `${(P.hp / P.maxHp) * 100}%`;
   document.getElementById("hp-txt").textContent = `${P.hp}/${P.maxHp}`;
   document.getElementById("mp-fill").style.width = `${(P.mp / P.maxMp) * 100}%`;
@@ -2398,7 +2578,7 @@ function update(dt, elapsed) {
   document.getElementById("exp-fill").style.width = `${(P.exp / P.nextExp) * 100}%`;
   document.getElementById("coord-txt").textContent = `X: ${Math.round(P.x)} Y: ${Math.round(P.y)}`;
   document.getElementById("stats-bar").textContent =
-    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • Mount: ${P.mounted ? P.mount : "Off"}`;
+    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • ${P.inDungeon ? "🏰 Trial Dungeon" : "Mount: " + (P.mounted ? P.mount : "Off")}`;
 
   const cdMax = [0.38, 2.4, 4.8, 9.5];
   for (let i = 0; i < 4; i++) document.getElementById("cd-" + i).style.height = `${(P.cds[i] / cdMax[i]) * 100}%`;
@@ -2463,6 +2643,11 @@ function drawChibiCharacter(ent, elapsed, isMain = false) {
   const isSit = ent.emote === "zzz Resting..." && ent.emoteT > 0;
   const isDance = ent.emote === "♪ DANCE!" && ent.emoteT > 0;
   const isMounted = !!ent.mounted && !isSit;
+  const clsData = CLASSES[ent.cls] || CLASSES[0];
+  const moving = Math.abs(Math.sin(ent.walkAnim || 0)) > 0.08;
+  const pulse = Math.sin(elapsed * 5.5 + (ent.cls || 0)) * 0.5 + 0.5;
+  const squash = moving ? 1 + Math.sin(ent.walkAnim || 0) * 0.035 : 1;
+  const stretch = moving ? 1 - Math.sin(ent.walkAnim || 0) * 0.035 : 1;
 
   ctx.save();
   // Ground Shadow
@@ -2491,12 +2676,25 @@ function drawChibiCharacter(ent, elapsed, isMain = false) {
     ctx.beginPath(); ctx.ellipse(ent.x, ent.y + 4, 30 + Math.sin(elapsed * 6) * 3, 9, 0, 0, Math.PI * 2); ctx.fill();
   }
 
+  // Class signature aura: soft 2D rings and motes keep every new path visually distinct.
+  if (clsData.color && (isMain || ent.id)) {
+    ctx.strokeStyle = clsData.color + "88"; ctx.lineWidth = 1.5 + pulse;
+    ctx.beginPath(); ctx.ellipse(ent.x, ent.y + 3, 23 + pulse * 4, 8 + pulse * 1.5, 0, 0, Math.PI * 2); ctx.stroke();
+    if (ent.cls >= 4) {
+      for (let k = 0; k < 3; k++) {
+        const a = elapsed * (1.2 + ent.cls * .08) + k * 2.1;
+        const rr = 24 + pulse * 5;
+        ctx.fillStyle = clsData.trim; ctx.fillRect(ent.x + Math.cos(a) * rr - 2, ent.y - 20 + Math.sin(a) * 8 - 2, 4, 4);
+      }
+    }
+  }
+
   const riderOffset = isMounted ? 24 : 0;
   ctx.translate(Math.round(ent.x), Math.round(py - (isSit ? -8 : walkBob)));
   if (ent.hurtT > 0) ctx.filter = "brightness(2.5)";
 
   ctx.save();
-  ctx.scale((ent.facing || 1) * scale, scale);
+  ctx.scale((ent.facing || 1) * scale * squash, scale * stretch);
 
   // Draw Mount underneath the Hero if mounted!
   if (isMounted) {
@@ -2505,6 +2703,10 @@ function drawChibiCharacter(ent, elapsed, isMain = false) {
   }
 
   const swingAng = ent.slashT > 0 ? 1.35 : (isDance ? Math.sin(elapsed * 12) * 0.9 : -0.35);
+  if (ent.slashT > 0) {
+    ctx.strokeStyle = clsData.trim || clsData.color; ctx.globalAlpha = Math.min(1, ent.slashT * 4);
+    ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc((ent.facing || 1) * 13, -24, 18 + pulse * 5, -1.15, 1.0); ctx.stroke(); ctx.globalAlpha = 1;
+  }
   renderChibiPixelHero(ctx, ent.cls, {
     hair: ent.hair,
     legStep: isMounted ? 0 : legStep,
@@ -2656,7 +2858,8 @@ function drawMonster(m, i, elapsed) {
   const topY = -28 * s;
   const lvlDiff = (m.lvl || 1) - P.lvl;
   const lvlColor = lvlDiff >= 5 ? "#fb7185" : (lvlDiff >= 0 ? "#fde047" : "#4ade80");
-  const titleLabel = `${m.rift ? "✦ RIFT WARDEN" : (m.elite ? "★ ELITE " : "")}Lv.${m.lvl || 1} ${t.name}`;
+  const trialLabel = t.classTrial !== undefined ? `⚔️ TRIAL ${t.classTrial + 1}/8 ` : "";
+  const titleLabel = `${trialLabel}${m.rift ? "✦ RIFT WARDEN" : (m.elite ? "★ ELITE " : "")}Lv.${m.lvl || 1} ${t.name}`;
 
   ctx.textAlign = "center";
   ctx.font = "bold 12px 'Kanit', sans-serif";
@@ -2805,6 +3008,18 @@ function draw(elapsed) {
   ctx.fillRect(0, WORLD_H - 80, WORLD_W, 80);
   ctx.fillRect(0, 0, 80, WORLD_H);
   ctx.fillRect(WORLD_W - 80, 0, 80, WORLD_H);
+
+  if (P.inDungeon) {
+    ctx.fillStyle = "#15102b"; ctx.fillRect(360, 210, 1980, 1380);
+    ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 12; ctx.strokeRect(390, 240, 1920, 1320);
+    ctx.strokeStyle = "rgba(196,181,253,.42)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(1350, 900, 410, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(1350, 900, 250, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#ddd6fe"; ctx.font = "bold 22px 'Kanit', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("CLASS TRIAL DUNGEON", 1350, 330);
+    ctx.font = "bold 13px 'Kanit', sans-serif"; ctx.fillStyle = "#a78bfa";
+    ctx.fillText("8 อาชีพ • 8 ศัตรูทดสอบ • ฝึกสกิลให้ครบ", 1350, 360);
+  }
 
   worldDecor.forEach(d => {
     if (d.x < viewLeft - 20 || d.x > viewLeft + cv.width + 20 || d.y < viewTop - 20 || d.y > viewTop + cv.height + 20) return;
