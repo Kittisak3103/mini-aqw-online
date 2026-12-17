@@ -420,6 +420,65 @@
   .secret-admin-hint { color:#64748b; font-size:9px; text-align:center; margin-top:3px; }
   @media(max-width:560px){.topup-grid{grid-template-columns:1fr;}}
 
+
+/* ===== v12 FX UPGRADE (visual only) ===== */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+#lobby::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background-size:340px 340px;animation:stars 40s linear infinite;background-image:radial-gradient(2px 2px at 20% 30%,#fff9,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#67e8f9aa,transparent),radial-gradient(2px 2px at 40% 80%,#fde68a99,transparent),radial-gradient(1.5px 1.5px at 85% 65%,#c4b5fd99,transparent)}
+@keyframes stars{to{background-position:340px 680px}}
+.pixel-title{background:linear-gradient(100deg,#fde68a 35%,#fff 50%,#fde68a 65%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #713f12) drop-shadow(0 0 14px rgba(250,204,21,.3));animation:shine 4.5s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.class-card{transition:transform .18s var(--ease),border-color .18s,box-shadow .18s}
+.class-card.selected{animation:selPulse 2.2s ease-in-out infinite}
+@keyframes selPulse{50%{box-shadow:0 0 30px rgba(250,204,21,.4)}}
+.btn{position:relative;overflow:hidden;transition:transform .15s var(--ease),border-color .15s,box-shadow .2s,background .15s}
+.btn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-130%);transition:transform .55s}
+.btn:hover::after{transform:translateX(130%)}
+.mini-fill{position:relative;transition:width .28s var(--ease)}
+.mini-fill::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.4),transparent)}
+.hud-portrait.low{animation:lowhp 1s ease-in-out infinite}
+@keyframes lowhp{50%{border-color:#f43f5e;box-shadow:0 0 24px rgba(244,63,94,.7)}}
+.portrait-frame{box-shadow:0 0 12px rgba(250,204,21,.3),inset 0 0 8px rgba(0,0,0,.6)}
+.sk-btn{transition:transform .15s var(--ease),border-color .15s,box-shadow .25s}
+.sk-btn:hover{transform:translateY(-3px);box-shadow:0 8px 16px rgba(14,165,233,.22)}
+.sk-btn:active{transform:scale(.95)}
+.sk-btn.ready{border-color:rgba(74,222,128,.7);box-shadow:0 0 12px rgba(74,222,128,.25)}
+.orb-btn{transition:transform .12s var(--ease),filter .25s}
+.orb-btn.cd{filter:grayscale(.85) brightness(.6)}
+.orb-btn:not(.cd)::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);opacity:0;animation:orbRing 2.4s ease-out infinite;pointer-events:none}
+.orb-ult:not(.cd){box-shadow:0 0 22px rgba(250,204,21,.55),0 6px 14px rgba(0,0,0,.75),inset 0 0 10px rgba(0,0,0,.6)}
+@keyframes orbRing{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.15);opacity:0}}
+#joy-knob{box-shadow:0 0 14px rgba(250,204,21,.5)}
+.modal{animation:modalIn .26s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(-12px) scale(.97)}}
+.shop-card,.achievement-card,.daily-card{animation:cardIn .35s var(--ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}}
+#combo-box{transform-origin:right center}
+#combo-num.pop{animation:comboPop .28s var(--ease)}
+@keyframes comboPop{0%{transform:scale(1.7) rotate(-4deg)}100%{transform:scale(1)}}
+#boss-hud{animation:bossIn .45s var(--ease);box-shadow:0 0 24px rgba(244,63,94,.28),0 10px 28px rgba(0,0,0,.42)}
+@keyframes bossIn{from{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+#boss-fill{box-shadow:0 0 12px #f43f5e;transition:width .35s var(--ease)}
+#rift-fill{background-size:200% 100%;animation:flow 2s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+#zone-banner{transition:opacity .4s,transform .4s var(--ease);box-shadow:0 0 22px rgba(250,204,21,.25)}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+
+  /* v13 server browser + unified account setup */
+  .server-browser { max-width:720px; width:100%; padding:12px 14px; border:1px solid rgba(103,232,249,.38); border-radius:14px; background:linear-gradient(145deg,rgba(8,47,73,.48),rgba(15,23,42,.9)); box-shadow:0 12px 28px rgba(2,132,199,.12); }
+  .server-browser h4 { color:#a5f3fc; margin-bottom:7px; font-size:12px; }
+  .server-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .server-tab { flex:1 1 100px; min-height:38px; padding:6px 8px; border:1px solid rgba(148,163,184,.28); border-radius:9px; color:#cbd5e1; background:rgba(2,6,23,.38); cursor:pointer; font-weight:700; font-size:10px; }
+  .server-tab.selected { border-color:#67e8f9; color:#cffafe; background:linear-gradient(135deg,rgba(14,116,144,.42),rgba(30,41,59,.9)); box-shadow:0 0 14px rgba(34,211,238,.14); }
+  .server-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .server-card { display:flex; align-items:center; justify-content:space-between; gap:7px; padding:8px; border:1px solid rgba(148,163,184,.2); border-radius:10px; background:rgba(2,6,23,.28); cursor:pointer; }
+  .server-card:hover,.server-card.selected { border-color:#67e8f9; background:rgba(14,116,144,.18); }
+  .server-card small { display:block; color:#94a3b8; font-size:9px; margin-top:2px; }
+  .server-ping { color:#4ade80; font-size:9px; white-space:nowrap; }
+  .setup-lock { padding:6px 9px; margin:7px 0; border-radius:8px; color:#fde68a; background:rgba(113,63,18,.16); border:1px solid rgba(250,204,21,.25); font-size:10px; }
+  .admin-control-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:8px; }
+  .admin-control-grid .btn { min-height:38px; }
+  @media(max-width:560px){.server-list,.admin-control-grid{grid-template-columns:1fr;}}
+
 </style>
 </head>
 <body>
@@ -441,11 +500,12 @@
       <div class="auth-row">
         <input id="auth-user" class="mp-input" maxlength="18" placeholder="ชื่อผู้ใช้">
         <input id="auth-pass" class="mp-input" maxlength="32" type="password" placeholder="รหัสผ่าน">
+        <select id="hero-gender" class="mp-input" aria-label="เพศตัวละคร"><option value="male">♂ ชาย</option><option value="female">♀ หญิง</option><option value="other">✦ อื่นๆ</option></select>
         <button class="btn purple" onclick="registerAccount()">สมัครสมาชิก</button>
         <button class="btn blue" onclick="loginAccount()">เข้าสู่ระบบ</button>
-        <button class="btn green" onclick="continueGuestGame()">ทดลองเล่น Guest</button>
+        <button class="btn green" onclick="continueGuestGame()" style="display:none;">ทดลองเล่น Guest</button>
       </div>
-      <div id="auth-status">สมัครสมาชิกเพื่อแยกโปรไฟล์และเซฟอัตโนมัติ หรือกด Guest เพื่อเล่นโดยไม่สมัคร</div>
+      <div id="auth-status">สมัครสมาชิกก่อนเล่นทุกคน • เลือกอาชีพและเพศได้ตอนสมัครครั้งเดียว</div>
     </div>
 
 
@@ -460,8 +520,16 @@
       <div id="admin-status" style="min-height:16px;margin-top:6px;color:#fda4af;font-size:10px;">เฉพาะ Host ที่ล็อกอินแอดมินเท่านั้นจึงจัดการผู้เล่นในห้องได้</div>
     </div>
 
+
+    <div class="server-browser" id="server-browser">
+      <h4>🌐 SERVER SELECT • เลือกประเทศ เซิร์ฟเวอร์ และห้อง</h4>
+      <div class="server-tabs" id="server-tabs"></div>
+      <div class="server-list" id="server-list"></div>
+      <div class="setup-lock" id="server-lock">🔒 ต้องสมัครสมาชิกและเข้าสู่ระบบก่อนเลือกเซิร์ฟเวอร์</div>
+    </div>
+
     <div class="mp-box">
-      <div style="font-size:12px; color:#38bdf8; font-weight:700;">🌐 โหมดเล่นออนไลน์ข้ามเครื่อง + ระบบเปิดไมค์พูดคุย + โหมด PVP</div>
+      <div style="font-size:12px; color:#38bdf8; font-weight:700;">🎮 CONNECT • ห้องที่เลือกจะใช้เซิร์ฟเวอร์และโซนประเทศด้านบน</div>
       <div class="mp-row">
         <input id="hero-name" class="mp-input" value="Hero" maxlength="12" placeholder="ชื่อฮีโร่..." style="width:130px;">
         <button class="btn active" style="padding:7px 14px; font-size:13px;" onclick="startHostGame()">👑 สร้างห้อง (Host)</button>
@@ -1154,7 +1222,7 @@ CLASSES.forEach((c, i) => {
 });
 
 let P = {
-  name: "Hero", cls: 0, room: 0, x: 1350, y: 900, z: 0, vz: 0,
+  name: "Hero", gender: "male", profileLocked: false, cls: 0, room: 0, x: 1350, y: 900, z: 0, vz: 0,
   dir: "down", facing: 1,
   lvl: 1, exp: 0, nextExp: 100, gold: 180, statPts: 0, stats: { str: 0, int: 0, agi: 0, vit: 0 },
   rank: 1, cp: 0, hp: 190, maxHp: 190, mp: 95, maxMp: 95, atk: 21,
@@ -1168,11 +1236,34 @@ let P = {
   ],
   cds: [0, 0, 0, 0], dashCd: 0, invulnT: 0,
   emote: "", emoteT: 0, slashT: 0, skillIdx: 0, hurtT: 0, walkAnim: 0,
-  micOn: false, speaking: false, score: 0, gems: 0, petCooldown: 0,
+  micOn: false, speaking: false, score: 0, gems: 0, petCooldown: 0, adminGod: false,
   kills: 0, achievements: [], dailyQuest: null, dailyQuestDate: "", dailyQuestProgress: 0,
   dailyRewardDate: "", loginBonusDate: "", loginStreak: 0
 };
 
+
+
+const SERVER_ZONES = [
+  {id:"th", flag:"🇹🇭", name:"Thailand", label:"เอเชียตะวันออกเฉียงใต้", servers:[{id:"th-1",name:"Bangkok Realm 1",ping:32,players:18,max:80},{id:"th-2",name:"Chiang Mai Realm",ping:48,players:7,max:60}]},
+  {id:"jp", flag:"🇯🇵", name:"Japan", label:"เอเชียตะวันออก", servers:[{id:"jp-1",name:"Tokyo Realm 1",ping:88,players:42,max:100},{id:"jp-2",name:"Sakura Realm",ping:102,players:12,max:70}]},
+  {id:"eu", flag:"🇪🇺", name:"Europe", label:"ยุโรป", servers:[{id:"eu-1",name:"Lore Europe",ping:168,players:31,max:100},{id:"eu-2",name:"Avalon Realm",ping:185,players:9,max:60}]},
+  {id:"us", flag:"🇺🇸", name:"America", label:"อเมริกาเหนือ", servers:[{id:"us-1",name:"Battleon West",ping:210,players:26,max:100},{id:"us-2",name:"Lore East",ping:232,players:14,max:70}]}
+];
+let selectedZoneId="th", selectedServerId="th-1";
+function selectedServer() { for(const z of SERVER_ZONES){const x=z.servers.find(v=>v.id===selectedServerId);if(x)return {...x,zone:z};} return {...SERVER_ZONES[0].servers[0],zone:SERVER_ZONES[0]}; }
+function renderServerBrowser() {
+  const tabs=document.getElementById("server-tabs"), list=document.getElementById("server-list"), lock=document.getElementById("server-lock"); if(!tabs||!list)return;
+  const logged=!!(currentAccount && currentAccount!=="guest");
+  tabs.innerHTML=SERVER_ZONES.map(z=>`<button class="server-tab ${z.id===selectedZoneId?'selected':''}" onclick="selectServerZone('${z.id}')">${z.flag} ${z.name}</button>`).join("");
+  const zone=SERVER_ZONES.find(z=>z.id===selectedZoneId)||SERVER_ZONES[0];
+  list.innerHTML=zone.servers.map(v=>`<div class="server-card ${v.id===selectedServerId?'selected':''}" onclick="selectServer('${v.id}')"><span>🛰️ <b>${v.name}</b><small>${zone.label} • ${v.players}/${v.max} players</small></span><span class="server-ping">${v.ping}ms</span></div>`).join("");
+  lock.textContent=logged?`✅ ${currentAccount} • ${zone.flag} ${zone.name} • ${selectedServer().name}`:"🔒 ต้องสมัครสมาชิกและเข้าสู่ระบบก่อนเลือกเซิร์ฟเวอร์";
+  lock.style.color=logged?"#86efac":"#fde68a";
+}
+function selectServerZone(id) { if(!currentAccount||currentAccount==="guest") return authStatus("⚠️ สมัครและเข้าสู่ระบบก่อนเลือกเซิร์ฟเวอร์","#fb7185"); selectedZoneId=id; const z=SERVER_ZONES.find(x=>x.id===id); selectedServerId=z.servers[0].id; renderServerBrowser(); }
+function selectServer(id) { if(!currentAccount||currentAccount==="guest") return authStatus("⚠️ สมัครและเข้าสู่ระบบก่อนเลือกเซิร์ฟเวอร์","#fb7185"); selectedServerId=id; const z=SERVER_ZONES.find(x=>x.servers.some(v=>v.id===id)); if(z)selectedZoneId=z.id; renderServerBrowser(); }
+function requireRegistered() { if(!currentAccount||currentAccount==="guest") { authStatus("⚠️ ต้องสมัครสมาชิกและเข้าสู่ระบบก่อนเล่นเกม","#fb7185"); return false; } return true; }
+function broadcastAdminPresence() { if(adminSession.loggedIn&&netMode!=="solo") sendNetPacket({type:"admin_presence",name:P.name,zone:selectedServer().zone.name}); }
 
 const ADMIN_CONFIG = { username: "admin", password: "admin123" };
 let adminSession = { loggedIn: false, username: "" };
@@ -1306,6 +1397,12 @@ function renderDailyModal() {
     <div class="daily-card"><b>⭐ Login Bonus</b><div style="color:#cbd5e1;margin:4px 0;">Streak: ${P.loginStreak||0} วัน • รับวันนี้ +${100+Math.min((P.loginStreak||0)+1,7)*35}G</div><button class="btn purple" style="width:100%;" onclick="claimLoginBonus()">${P.loginBonusDate===dateKey()?'รับแล้ววันนี้':'รับ Login Bonus'}</button></div>`;
 }
 function renderAchievements() { return `<h3>🏆 Achievements <button class="btn" onclick="toggleModal('achievement')">X</button></h3>`+ACHIEVEMENTS.map(a=>{const done=(P.achievements||[]).includes(a.id), val=Math.min(a.goal,achievementValue(a));return `<div class="achievement-card ${done?'done':''}"><b>${done?'✅':'🏅'} ${a.title}</b><div style="color:#cbd5e1;font-size:11px;margin:3px 0;">${a.desc} • ${val}/${a.goal}</div><button class="btn ${done?'':'green'}" onclick="claimAchievement('${a.id}')">${done?'ได้รับแล้ว':val>=a.goal?'รับรางวัล +'+a.reward+'G':'ยังไม่สำเร็จ'}</button></div>`}).join(""); }
+
+function adminToggleGod() { if(!adminSession.loggedIn) return; P.adminGod=!P.adminGod; if(P.adminGod){P.gold=999999;P.gems=999999;} addChat(`<span style="color:#fda4af">[Admin] Unlimited ${P.adminGod?'เปิด':'ปิด'}</span>`); renderModal("admin"); }
+function adminGrantGold() { if(!adminSession.loggedIn) return; const amount=Math.max(0,Number(prompt("จำนวน Gold ที่จะแจก", "1000"))||0); P.gold+=amount; addChat(`<span style="color:#facc15">[Admin] แจก ${amount} Gold ให้ตัวเอง</span>`); saveGame(); renderModal("admin"); }
+function adminSpawnItem() { if(!adminSession.loggedIn) return; const it=SHOP.find(x=>x.type==='weapon'||x.type==='armor')||SHOP[0]; const ex=P.inv.find(x=>x.id===it.id); if(ex)ex.qty=(ex.qty||1)+1; else P.inv.push({...it,qty:1}); addChat(`<span style="color:#c4b5fd">[Admin] เสก ${itemIcon(it)} ${it.name}</span>`); saveGame(); renderModal("admin"); }
+function adminAnnounce() { if(!adminSession.loggedIn) return; const text=prompt("ข้อความประกาศทั่วห้อง", "ประกาศจาก Admin"); if(!text)return; addChat(`<span style="color:#fda4af">🛡️ [Admin] ${text}</span>`); if(netMode!=='solo')sendNetPacket({type:'admin_system',name:P.name,text}); }
+
 function adminAction(peerId, action) {
   if (!adminSession.loggedIn || netMode!=="host" || !clientConns.has(peerId)) return;
   const conn=clientConns.get(peerId); if(action==="ban") { let list=[]; try{list=JSON.parse(localStorage.getItem("mini_aqw_admin_bans")||"[]")}catch(e){} if(!list.includes(peerId)) list.push(peerId); localStorage.setItem("mini_aqw_admin_bans",JSON.stringify(list)); }
@@ -1345,6 +1442,7 @@ let pvpKills = 0;
     document.getElementById("mp-status-lobby").textContent = `พบคำเชิญเข้าห้อง [${clean}]! กด "จอยห้องเพื่อน (Join)" ได้เลย`;
   }
 })();
+renderServerBrowser();
 
 function genRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1536,6 +1634,7 @@ function buildPlayerSnapshot() {
     speaking: P.speaking,
     gems: P.gems||0,
     partyId: party.id||"",
+    serverId:selectedServerId, zoneId:selectedZoneId,
     slashT: P.slashT > 0 ? 0.25 : 0,
     walkAnim: Number(P.walkAnim.toFixed(2)),
     emote: P.emoteT > 0 ? P.emote : "",
@@ -1637,6 +1736,12 @@ function handleNetworkMessage(senderId, msg) {
     }
   } else if (msg.type === "all_players" && netMode === "client") {
     (msg.list || []).forEach(p => upsertRemotePlayer(p));
+  } else if (msg.type === "admin_presence") {
+    addChat(`<span style="color:#fda4af">🛡️ Admin <b>${msg.name}</b> เข้าสู่แมพ ${msg.zone||''} แล้ว</span>`);
+    if(netMode==="host") broadcastFromHost(msg,senderId);
+  } else if (msg.type === "admin_system") {
+    addChat(`<span style="color:#c4b5fd">🛡️ [ระบบ] Admin ${msg.name||''}: ${msg.text||''}</span>`);
+    if(netMode==="host") broadcastFromHost(msg,senderId);
   } else if (msg.type === "party_state") {
     party = msg.party || party;
     if (netMode === "host") broadcastFromHost(msg, senderId);
@@ -1742,12 +1847,14 @@ function setupHostConnection(conn) {
 }
 
 function startSoloGame() {
+  if(!requireRegistered()) return;
   netMode = "solo";
   roomCode = "SOLO";
   enterWorldUI("โหมดเล่นคนเดียว", "SOLO MODE");
 }
 
 function startHostGame() {
+  if(!requireRegistered()) return;
   if (typeof Peer === "undefined") {
     document.getElementById("mp-status-lobby").textContent = "❌ โหลดไลบรารี PeerJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
     return;
@@ -1762,7 +1869,7 @@ function startHostGame() {
 
   peer.on("open", () => {
     netMode = "host";
-    enterWorldUI(`👑 Host: ${roomCode}`, `📋 ห้อง: ${roomCode}`);
+    enterWorldUI(`👑 Host • ${selectedServer().zone.flag} ${selectedServer().zone.name}`, `📋 ${selectedServer().name} • ${roomCode}`);
     addChat(`<span style="color:#facc15">👑 [สร้างห้องสำเร็จ] ยินดีต้อนรับ <b>${P.name}</b> เข้าสู่ห้อง <b>${roomCode}</b>!</span>`);
   });
 
@@ -1775,6 +1882,7 @@ function startHostGame() {
 }
 
 function startJoinGame() {
+  if(!requireRegistered()) return;
   if (typeof Peer === "undefined") {
     document.getElementById("mp-status-lobby").textContent = "❌ โหลดไลบรารี PeerJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
     return;
@@ -1808,7 +1916,7 @@ function startJoinGame() {
       clearTimeout(timeout);
       hostConn = conn;
       netMode = "client";
-      enterWorldUI(`🔗 Joined: ${roomCode}`, `📋 ห้อง: ${roomCode}`);
+      enterWorldUI(`🔗 ${selectedServer().zone.flag} ${selectedServer().zone.name}`, `📋 ${selectedServer().name} • ${roomCode}`);
       conn.send({ type: "player_state", data: buildPlayerSnapshot() });
       addChat(`<span style="color:#4ade80">🔔 [เข้าร่วมห้อง] คุณ (<b>${P.name}</b>) เชื่อมต่อเข้าห้อง <b>${roomCode}</b> สำเร็จ!</span>`);
     });
@@ -1901,6 +2009,16 @@ function recalc() {
   drawPortrait();
 }
 
+let adminGateVisible = false;
+function toggleAdminGate() {
+  adminGateVisible = !adminGateVisible;
+  const box = document.getElementById("admin-login-box");
+  if (box) box.style.display = adminGateVisible ? "block" : "none";
+}
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); toggleAdminGate(); }
+});
+
 let currentAccount = "guest";
 let autoSaveT = 0;
 function accountStorageKey() { return `mini_aqw_v10_account_${currentAccount}`; }
@@ -1929,26 +2047,23 @@ function authInputValues() {
 }
 function registerAccount() {
   const { user, pass } = authInputValues();
-  if (!/^[a-z0-9_\-]{3,18}$/.test(user) || pass.length < 4) return authStatus("⚠️ ชื่อผู้ใช้ 3-18 ตัว (a-z, 0-9, _, -) และรหัสผ่านอย่างน้อย 4 ตัว", "#fb7185");
+  if (!/^[a-z0-9_\-]{3,18}$/.test(user) || pass.length < 4) return authStatus("⚠️ ชื่อผู้ใช้ 3-18 ตัว และรหัสผ่านอย่างน้อย 4 ตัว", "#fb7185");
   const key = `mini_aqw_user_${user}`;
   if (localStorage.getItem(key)) return authStatus("⚠️ ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาเข้าสู่ระบบ", "#fb7185");
-  localStorage.setItem(key, JSON.stringify({ user, pass, createdAt: Date.now() }));
-  currentAccount = user;
-  authStatus(`✅ สมัครสมาชิก ${user} สำเร็จ เซฟจะผูกกับบัญชีนี้`, "#4ade80");
+  const gender=document.getElementById("hero-gender")?.value||"male";
+  localStorage.setItem(key, JSON.stringify({ user, pass, gender, cls:selClass, profileLocked:true, createdAt:Date.now() }));
+  currentAccount=user; P.gender=gender; P.cls=selClass; P.profileLocked=true;
+  authStatus(`✅ สมัครสมาชิก ${user} สำเร็จ • อาชีพและเพศถูกล็อกสำหรับบัญชีนี้แล้ว`, "#4ade80"); renderServerBrowser();
 }
 function loginAccount() {
-  const { user, pass } = authInputValues();
-  let record = null;
-  try { record = JSON.parse(localStorage.getItem(`mini_aqw_user_${user}`) || "null"); } catch(e) {}
-  if (!record || record.pass !== pass) return authStatus("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", "#fb7185");
-  currentAccount = user;
-  authStatus(`✅ เข้าสู่ระบบ ${user} แล้ว • พร้อมโหลดเซฟอัตโนมัติ`, "#4ade80");
+  const { user, pass } = authInputValues(); let record=null;
+  try { record=JSON.parse(localStorage.getItem(`mini_aqw_user_${user}`)||"null"); } catch(e) {}
+  if (!record || record.pass!==pass) return authStatus("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", "#fb7185");
+  currentAccount=user; P.gender=record.gender||"male"; P.cls=Number.isInteger(record.cls)?record.cls:selClass; P.profileLocked=!!record.profileLocked; selClass=P.cls;
+  authStatus(`✅ เข้าสู่ระบบ ${user} แล้ว • อาชีพ/เพศถูกล็อกตามบัญชี`, "#4ade80"); renderServerBrowser();
 }
-function continueGuestGame() {
-  currentAccount = "guest";
-  authStatus("🎮 Guest Trial: เล่นได้ทันที แต่จะไม่เก็บเซฟถาวร", "#facc15");
-  startSoloGame();
-}
+function continueGuestGame() { authStatus("⚠️ ปิดการเล่น Guest แล้ว กรุณาสมัครสมาชิกก่อนเล่นเกม", "#fb7185"); }
+
 
 function serializeMonsters() {
   return monsters.map(m => ({
@@ -2159,13 +2274,15 @@ function updateBossHud() {
 }
 
 function enterWorldUI(roleLabel, badgeLabel) {
+  if(!requireRegistered()) return;
   initAudio();
   gameOver = false;
   document.getElementById("gameover-screen").style.display = "none";
   const hasSave = loadGame();
   if (!hasSave) {
     P.name = document.getElementById("hero-name").value.trim() || P.name;
-    P.cls = selClass;
+    P.cls = P.profileLocked ? P.cls : selClass;
+    P.gender = P.gender || document.getElementById("hero-gender")?.value || "male";
     P.gold = STARTER_GOLD; P.gems = 0; P.score = 0; P.kills = 0;
     recalc(); P.hp = P.maxHp; P.mp = P.maxMp;
   } else {
@@ -2194,6 +2311,8 @@ function enterWorldUI(roleLabel, badgeLabel) {
   spawnRoom("center");
   started = true;
   playSfx("start");
+  broadcastAdminPresence();
+  if (adminSession.loggedIn) addChat(`<span style="color:#fda4af">🛡️ [ประกาศ] Admin <b>${P.name}</b> เข้าสู่แมพ ${selectedServer().name} แล้ว</span>`);
   if (netMode !== "solo") {
     sendNetPacket({ type: "player_state", data: buildPlayerSnapshot() });
   }
@@ -2593,7 +2712,7 @@ function renderModal(k) {
     el.innerHTML = renderRanking();
   } else if (k === "admin") {
     const players=netMode==="host" && adminSession.loggedIn ? Array.from(remotePlayers.entries()).map(([id,rp])=>`<div class="admin-player"><span>👤 <b>${rp.name}</b> <small>Lv.${rp.lvl||1} • ${id.slice(-8)}</small></span><span><button class="btn red" onclick="adminAction('${id}','kick')">เตะ</button> <button class="btn" onclick="adminAction('${id}','ban')">แบน</button></span></div>`).join("") : `<div class="daily-card">ต้องล็อกอิน Admin และเป็น Host ก่อน</div>`;
-    el.innerHTML = `<h3>🛡️ Admin Control <button class="btn" onclick="toggleModal('admin')">X</button></h3><div style="color:#fda4af;font-size:11px;margin-bottom:8px;">การจัดการนี้ทำงานในห้อง Host ปัจจุบัน</div>${players||'<div class="daily-card">ไม่มีผู้เล่นอื่นในห้อง</div>'}`;
+    el.innerHTML = `<h3>🛡️ Admin Command Center <button class="btn" onclick="toggleModal('admin')">X</button></h3><div style="color:#fda4af;font-size:11px;margin-bottom:8px;">${adminSession.loggedIn?'Admin: '+adminSession.username+' • '+(netMode==='host'?'Host Control':'เข้าเกมได้ แต่ควบคุมห้องต้องเป็น Host'):'ต้องล็อกอิน Admin'}</div><div class="admin-control-grid"><button class="btn purple" onclick="adminToggleGod()">${P.adminGod?'♾️ ปิด Unlimited':'♾️ เงินไม่จำกัด'}</button><button class="btn green" onclick="adminGrantGold()">💰 แจกเงินผู้เล่น</button><button class="btn blue" onclick="adminSpawnItem()">✨ เสกของเข้ากระเป๋า</button><button class="btn" onclick="adminAnnounce()">📢 ประกาศทั่วห้อง</button></div><div style="margin-top:10px;color:#94a3b8;font-size:10px;">ผู้เล่นในห้อง</div>${players||'<div class="daily-card">ไม่มีผู้เล่นอื่นในห้อง</div>'}`;
   } else if (k === "stats") {
     el.innerHTML = `<h3>📊 Stats & Titles (แต้ม: <span style="color:#4ade80">${P.statPts}</span>) <button class="btn" onclick="toggleModal('stats')">X</button></h3>
       <div style="margin-bottom:8px;">STR:${P.stats.str} | INT:${P.stats.int} | AGI:${P.stats.agi} | VIT:${P.stats.vit}</div>
@@ -2781,6 +2900,7 @@ function loop(now) {
 }
 
 function update(dt, elapsed) {
+  if(adminSession.loggedIn && P.adminGod){P.gold=999999;P.gems=999999;}
   autoSaveT += dt;
   if (autoSaveT >= 5) { autoSaveT = 0; saveGame(); }
   if (P.micOn && micAnalyser && micDataArray) {
@@ -3048,8 +3168,8 @@ function drawChibiCharacter(ent, elapsed, isMain = false) {
   const clsData = CLASSES[ent.cls] || CLASSES[0];
   const moving = Math.abs(Math.sin(ent.walkAnim || 0)) > 0.08;
   const pulse = Math.sin(elapsed * 5.5 + (ent.cls || 0)) * 0.5 + 0.5;
-  const squash = moving ? 1 + Math.sin(ent.walkAnim || 0) * 0.035 : 1;
-  const stretch = moving ? 1 - Math.sin(ent.walkAnim || 0) * 0.035 : 1;
+  const squash = moving ? 1 + Math.sin(ent.walkAnim || 0) * 0.035 : 1 + Math.sin(elapsed * 2.4 + (ent.cls || 0)) * 0.014;
+  const stretch = moving ? 1 - Math.sin(ent.walkAnim || 0) * 0.035 : 1 - Math.sin(elapsed * 2.4 + (ent.cls || 0)) * 0.014;
 
   ctx.save();
   // Ground Shadow
@@ -3270,7 +3390,7 @@ function drawMonster(m, i, elapsed) {
   ctx.fillText(titleLabel, 0, topY - 12);
 
   ctx.fillStyle = "#090d16"; ctx.fillRect(-34, topY - 8, 68, 7);
-  ctx.fillStyle = "#ef4444"; ctx.fillRect(-33, topY - 7, 66 * (m.hp / m.maxHp), 5);
+  const hr = Math.max(0, m.hp / m.maxHp); ctx.fillStyle = hr > .5 ? "#4ade80" : hr > .25 ? "#facc15" : "#ef4444"; ctx.fillRect(-33, topY - 7, 66 * hr, 5); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(-33, topY - 7, 66 * hr, 2);
   ctx.restore();
 }
 
@@ -3516,15 +3636,19 @@ function draw(elapsed) {
   drawVFX(elapsed);
 
   particles.forEach(pt => {
-    ctx.fillStyle = pt.color;
-    ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, pt.t * 3);
+    const ps = pt.size * (0.5 + pt.t); ctx.fillStyle = pt.color; ctx.shadowColor = pt.color; ctx.shadowBlur = 8;
+    ctx.fillRect(Math.round(pt.x - ps / 2), Math.round(pt.y - ps / 2), ps, ps); ctx.restore();
   });
 
   floatTexts.forEach(f => {
-    ctx.font = `bold ${f.size}px 'Press Start 2P', 'Kanit', sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#000"; ctx.fillText(f.txt, Math.round(f.x) + 2, Math.round(f.y) + 2);
-    ctx.fillStyle = f.color; ctx.fillText(f.txt, Math.round(f.x), Math.round(f.y));
+    const age = 0.95 - f.t, sc = 1 + Math.max(0, 0.22 - age) * 5;
+    ctx.save(); ctx.translate(Math.round(f.x), Math.round(f.y)); ctx.scale(sc, sc);
+    ctx.globalAlpha = Math.min(1, f.t * 3.5);
+    ctx.font = `bold ${f.size}px 'Press Start 2P', 'Kanit', sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round";
+    ctx.lineWidth = 5; ctx.strokeStyle = "#000"; ctx.strokeText(f.txt, 0, 0);
+    ctx.shadowColor = f.color; ctx.shadowBlur = 10; ctx.fillStyle = f.color; ctx.fillText(f.txt, 0, 0);
+    ctx.restore();
   });
 
   ctx.restore();
@@ -3570,6 +3694,56 @@ function drawRadar() {
 }
 
 requestAnimationFrame(loop);
+</script>
+
+<script id="fx-upgrade">
+// ===== v12 FX UPGRADE: visual overrides only, no gameplay logic =====
+(function(){
+const T=Math.PI*2;
+const arc=(x,y,r,a0,a1,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r,a0,a1);ctx.stroke();};
+const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,Math.max(.1,r),0,T);ctx.fill();};
+const _trig=triggerSkillVFX;
+triggerSkillVFX=function(cls,idx,...a){const n=vfxList.length;_trig(cls,idx,...a);for(let i=n;i<vfxList.length;i++){vfxList[i].cls=cls;vfxList[i].idx=idx;}};
+drawVFX=function(el){
+ vfxList.forEach(v=>{
+  const p=1-v.t/v.maxT,e=1-Math.pow(1-p,3),k=CLASSES[v.cls]||{},tr=k.trim||"#fde68a",ty=v.type;
+  ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";ctx.shadowColor=k.color||tr;ctx.shadowBlur=16;
+  ctx.globalAlpha=Math.min(1,(1-p)*2.2);
+  if(ty==="crescent_slash"){ctx.translate(v.x,v.y);ctx.scale(v.facing,1);for(let s=0;s<4;s++)arc(-8-s*7,0,40+e*26,-1+e*.5,1+e*.5,9-s*2,s?v.color:"#fff");}
+  else if(ty==="projectile"){for(let i=7;i>=0;i--){const q=Math.max(0,p-i*.035);ctx.globalAlpha=(1-p*.5)*(1-i/8)*.75;dot(v.sx+(v.tx-v.sx)*q,v.sy+(v.ty-v.sy)*q,v.size*.55*(1-i/10),v.color);}ctx.globalAlpha=1;dot(v.sx+(v.tx-v.sx)*p,v.sy+(v.ty-v.sy)*p,v.size*.32,"#fff");}
+  else if(ty==="shield_bash"){const o=v.facing<0?Math.PI:0;for(let i=0;i<3;i++)arc(v.x-v.facing*i*14,v.y,26+e*50,-1.1+o,1.1+o,8-i*2,i?"#facc15":"#fff");}
+  else if(ty==="cross_slash"){const r=46*(.6+e*.6);ctx.strokeStyle=v.color;ctx.lineWidth=9*(1-p*.5);ctx.beginPath();ctx.moveTo(v.x-r,v.y-r);ctx.lineTo(v.x+r,v.y+r);ctx.moveTo(v.x+r,v.y-r);ctx.lineTo(v.x-r,v.y+r);ctx.stroke();dot(v.x,v.y,22*(1-p),"#fff");}
+  else if(ty==="whirlwind"||ty==="nova_ring"){ctx.translate(v.x,v.y);ctx.scale(1,.72);const r=v.r*(.3+e*.7);for(let i=0;i<3;i++)arc(0,0,r*(1-i*.17),0,T,9*(1-p)-i,i?v.color:"#fff");for(let i=0;i<3;i++){const a=el*8+i*2.09;arc(0,0,r*.7,a,a+1.2,6,v.color);}}
+  else if(ty==="kunai_storm"||ty==="sakura_storm"){const c=ty==="sakura_storm"?"#f9a8d4":"#86efac";for(let q=0;q<14;q++){const a=q/14*T+p*9,r=v.r*(.25+e*.75),x=v.x+Math.cos(a)*r,y=v.y+Math.sin(a)*r*.75;ctx.save();ctx.translate(x,y);ctx.rotate(a+1.57);ctx.fillStyle=c;ctx.fillRect(-2,-9,4,18);ctx.fillStyle="#fff";ctx.fillRect(-1,-9,2,8);ctx.restore();}}
+  else if(ty==="giant_sword"){const q=Math.min(1,p*2.2),dy=v.y-(1-q*q)*340;const g=ctx.createLinearGradient(0,dy-170,0,dy);g.addColorStop(0,"#fff");g.addColorStop(1,"#facc15");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(v.x-18,dy-150);ctx.lineTo(v.x+18,dy-150);ctx.lineTo(v.x,dy+8);ctx.fill();ctx.fillStyle="#fff";ctx.fillRect(v.x-3,dy-150,6,140);
+   if(p>.42){const s=(p-.42)/.58;for(let i=0;i<3;i++){ctx.strokeStyle=i?"#fde047":"#fff";ctx.lineWidth=7-i*2;ctx.beginPath();ctx.ellipse(v.x,v.y,s*(240-i*50),s*(100-i*20),0,0,T);ctx.stroke();}}}
+  else if(ty==="meteor_fall"){const q=Math.min(1,p*1.25),y=v.y-(1-q)*380,x=v.x-(1-q)*140;const g=ctx.createLinearGradient(x+140*(1-q),y-380*(1-q),x,y);g.addColorStop(0,"rgba(249,115,22,0)");g.addColorStop(1,"#f97316");ctx.strokeStyle=g;ctx.lineWidth=26;ctx.beginPath();ctx.moveTo(x+90,y-250);ctx.lineTo(x,y);ctx.stroke();dot(x,y,24,"#ea580c");dot(x,y,12,"#fde047");if(q>=1){ctx.strokeStyle="#fb923c";ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(v.x,v.y,(p-.8)*400,(p-.8)*160,0,0,T);ctx.stroke();}}
+  else if(ty==="phantom_dome"){for(let s=0;s<8;s++){const a=s/8*Math.PI+p*4;ctx.strokeStyle=s%2?"#facc15":"#4ade80";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(v.x+Math.cos(a)*100,v.y+Math.sin(a)*100);ctx.lineTo(v.x-Math.cos(a)*100,v.y-Math.sin(a)*100);ctx.stroke();}arc(v.x,v.y,60+e*50,0,T,5,"#4ade80");}
+  else if(ty==="spirit_dragon"){for(let s=13;s>=0;s--){const a=p*10-s*.35,r=25+s*7,x=v.x+Math.cos(a)*r,y=v.y-p*140+Math.sin(a)*28;ctx.globalAlpha=(1-p*.6)*(1-s/16);dot(x,y,11-s*.55,s?"#38bdf8":"#fff");}}
+  else if(ty==="levelup"){const g=ctx.createLinearGradient(0,v.y-280,0,v.y);g.addColorStop(0,"rgba(250,204,21,0)");g.addColorStop(1,"rgba(250,204,21,.55)");ctx.fillStyle=g;ctx.fillRect(v.x-30*(1-p*.4),v.y-280,60*(1-p*.4),280);for(let i=0;i<10;i++){dot(v.x+Math.sin(i*2.7)*34,v.y-((p*260+i*37)%260),3,"#fef08a");}}
+  if(v.cls>=4&&v.idx>=2&&v.x!==undefined&&ty!=="levelup"){ctx.translate(v.x,v.y);ctx.scale(1,.7);const r=(v.r||110)*(.4+e*.6);arc(0,0,r,0,T,4,k.color);for(let i=0;i<8;i++){const a=i/8*T+el*3;dot(Math.cos(a)*r,Math.sin(a)*r,4,k.trim);}}
+  ctx.restore();
+ });
+};
+const _draw=draw;
+draw=function(el){
+ _draw(el);
+ const w=cv.width,h=cv.height;ctx.save();
+ let g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.45,w/2,h/2,Math.max(w,h)*.75);
+ g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(2,6,23,.45)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ const lo=P.maxHp?P.hp/P.maxHp:1;
+ if(started&&lo<.3){g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);g.addColorStop(0,"rgba(220,38,38,0)");g.addColorStop(1,`rgba(220,38,38,${(.3-lo)/.3*(.4+.15*Math.sin(el*7))})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+ if(started&&feverT>0){g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.4,w/2,h/2,Math.max(w,h)*.7);g.addColorStop(0,"rgba(251,146,60,0)");g.addColorStop(1,`rgba(251,146,60,${.18+.08*Math.sin(el*9)})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+ ctx.restore();
+};
+setInterval(()=>{if(!started)return;
+ document.querySelectorAll(".sk-btn").forEach(b=>{const c=b.querySelector(".sk-cd");if(c)b.classList.toggle("ready",!(parseFloat(c.style.height)>0.5));});
+ document.querySelectorAll('.orb-btn[onclick^="castSkill"]').forEach(b=>{const i=+b.getAttribute("onclick").match(/\d/)[0];b.classList.toggle("cd",P.cds[i]>0);});
+ document.getElementById("hud-portrait").classList.toggle("low",P.hp/P.maxHp<.3);
+},120);
+const cn=document.getElementById("combo-num");
+new MutationObserver(()=>{cn.classList.remove("pop");void cn.offsetWidth;cn.classList.add("pop");}).observe(cn,{childList:true,characterData:true,subtree:true});
+})();
 </script>
 </body>
 </html>
