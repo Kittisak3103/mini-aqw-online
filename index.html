@@ -374,6 +374,7 @@
   .modal h3 { color:#a5f3fc; text-shadow:0 0 12px rgba(34,211,238,.2); }
   .item-row,.shop-item { border-bottom-color:rgba(71,85,105,.28); transition:.15s; }
   .item-row:hover,.shop-item:hover { background:rgba(56,189,248,.06); border-radius:8px; }
+  #admin-login-box { display:none; }
   .admin-box { max-width:720px; width:100%; padding:12px 14px; border:1px solid rgba(248,113,113,.42); border-radius:14px; background:linear-gradient(145deg,rgba(69,10,10,.42),rgba(15,23,42,.86)); box-shadow:0 10px 28px rgba(127,29,29,.12); }
   .admin-title { color:#fecaca; font-weight:700; font-size:12px; margin-bottom:7px; }
   .admin-row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
@@ -406,6 +407,18 @@
   .shop-card.pet { border-color:rgba(244,114,182,.28); }
   .shop-card.consumable { border-color:rgba(56,189,248,.25); }
   @media (max-width:560px) { .shop-grid { grid-template-columns:1fr; } #modal-shop { width:calc(100% - 16px); } .shop-card { padding:9px; } }
+
+
+  .party-card,.rank-card,.topup-card { padding:10px; margin:6px 0; border:1px solid rgba(125,211,252,.22); border-radius:12px; background:linear-gradient(145deg,rgba(14,116,144,.12),rgba(49,46,129,.12)); }
+  .party-member,.rank-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 8px; margin-top:5px; border-radius:8px; background:rgba(2,6,23,.28); border:1px solid rgba(148,163,184,.15); font-size:11px; }
+  .rank-row.me { border-color:rgba(250,204,21,.5); background:rgba(113,63,18,.18); }
+  .rank-num { width:24px; color:#facc15; font-family:'Press Start 2P',monospace; font-size:9px; }
+  .topup-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .topup-card { cursor:pointer; transition:.15s; }
+  .topup-card:hover { border-color:#67e8f9; transform:translateY(-2px); }
+  .pet-badge { display:inline-flex; gap:4px; align-items:center; padding:3px 7px; border-radius:999px; color:#fef3c7; background:rgba(217,119,6,.2); border:1px solid rgba(251,191,36,.3); font-size:9px; }
+  .secret-admin-hint { color:#64748b; font-size:9px; text-align:center; margin-top:3px; }
+  @media(max-width:560px){.topup-grid{grid-template-columns:1fr;}}
 
 </style>
 </head>
@@ -489,6 +502,8 @@
     <button class="btn" onclick="toggleModal('shop')">🛒 Shop [V]</button>
     <button class="btn blue" onclick="toggleModal('daily')">🎁 Daily</button>
     <button class="btn purple" onclick="toggleModal('achievement')">🏆 Achieve</button>
+    <button class="btn" onclick="toggleModal('party')">👥 Party</button>
+    <button class="btn blue" onclick="toggleModal('ranking')">📈 Rank</button>
     <button class="btn red" id="admin-hud-btn" style="display:none;" onclick="toggleModal('admin')">🛡️ Admin</button>
     <button class="btn" onclick="toggleModal('stats')">📊 Stats [C]</button>
     <button class="btn" onclick="toggleModal('quest')">📜 Quests [N]</button>
@@ -573,6 +588,8 @@
   <div class="modal rpg-panel" id="modal-daily"></div>
   <div class="modal rpg-panel" id="modal-achievement"></div>
   <div class="modal rpg-panel" id="modal-admin"></div>
+  <div class="modal rpg-panel" id="modal-party"></div>
+  <div class="modal rpg-panel" id="modal-ranking"></div>
 </div>
 
   <!-- Game Over + High Score overlay -->
@@ -1151,7 +1168,7 @@ let P = {
   ],
   cds: [0, 0, 0, 0], dashCd: 0, invulnT: 0,
   emote: "", emoteT: 0, slashT: 0, skillIdx: 0, hurtT: 0, walkAnim: 0,
-  micOn: false, speaking: false, score: 0,
+  micOn: false, speaking: false, score: 0, gems: 0, petCooldown: 0,
   kills: 0, achievements: [], dailyQuest: null, dailyQuestDate: "", dailyQuestProgress: 0,
   dailyRewardDate: "", loginBonusDate: "", loginStreak: 0
 };
@@ -1159,6 +1176,62 @@ let P = {
 
 const ADMIN_CONFIG = { username: "admin", password: "admin123" };
 let adminSession = { loggedIn: false, username: "" };
+const STARTER_GOLD = 10000;
+const TOPUP_PACKS = [
+  { id:"tp1", title:"Starter Gems", price:29, gems:300, bonus:"Potion x2" },
+  { id:"tp2", title:"Hero Pack", price:99, gems:1200, bonus:"Rare Chest" },
+  { id:"tp3", title:"Battleon Premium", price:299, gems:4200, bonus:"Legendary Chest" }
+];
+let party = { id:"", leader:"", members:[], quest:null };
+const RANKING_KEY = "mini_aqw_v10_local_ranking";
+function updateLocalRanking() {
+  let list=[]; try{list=JSON.parse(localStorage.getItem(RANKING_KEY)||"[]")}catch(e){}
+  const rec={name:P.name||"Hero",score:Math.floor(P.score||0),lvl:P.lvl||1,kills:P.kills||0,updatedAt:Date.now()};
+  list=list.filter(x=>x.name!==rec.name); list.push(rec); list.sort((a,b)=>b.score-a.score||b.lvl-a.lvl||b.kills-a.kills); list=list.slice(0,20);
+  try{localStorage.setItem(RANKING_KEY,JSON.stringify(list))}catch(e){} return list;
+}
+function renderRanking() {
+  const list=updateLocalRanking();
+  return `<h3>📈 Local Ranking <button class="btn" onclick="toggleModal('ranking')">X</button></h3><div style="color:#94a3b8;font-size:10px;margin-bottom:7px;">อันดับในเบราว์เซอร์เครื่องนี้ • คะแนนสูงสุดมาก่อน</div>`+(list.length?list.map((r,i)=>`<div class="rank-row ${r.name===P.name?'me':''}"><span class="rank-num">#${i+1}</span><span style="flex:1"><b>${r.name}</b><small style="display:block;color:#94a3b8;">Lv.${r.lvl} • ${r.kills} Kills</small></span><b style="color:#facc15">${r.score}</b></div>`).join(""):"<div class='rank-card'>ยังไม่มีข้อมูล Ranking</div>");
+}
+function simulateTopup(packId) {
+  const pack=TOPUP_PACKS.find(x=>x.id===packId); if(!pack) return;
+  P.gems=(P.gems||0)+pack.gems; P.gold+=pack.gems*2;
+  addChat(`<span style="color:#67e8f9">💳 [จำลองเติมเงิน] ${pack.title} +${pack.gems} Gems +${pack.gems*2}G • ${pack.bonus}</span>`); playSfx("coin"); saveGame(); renderModal("shop");
+}
+function partyBroadcast(packet) { if(netMode!=="solo") sendNetPacket(packet); }
+function createParty() {
+  party={id:"PT-"+Math.random().toString(36).slice(2,7).toUpperCase(),leader:P.name,members:[{name:P.name,id:peer?peer.id:"local",room:P.room}],quest:{title:"Party Hunt",goal:10,progress:0,reward:500}};
+  partyBroadcast({type:"party_state",party}); addChat(`<span style="color:#c4b5fd">👥 สร้าง Party ${party.id} แล้ว • แชร์เควสต์ Party Hunt ได้เลย</span>`); renderModal("party");
+}
+function joinParty() {
+  const id=(document.getElementById("party-code")?.value||"").trim().toUpperCase(); if(!id) return;
+  partyBroadcast({type:"party_join",partyId:id,name:P.name,id:peer?peer.id:"local",room:P.room}); addChat(`<span style="color:#c4b5fd">กำลังขอเข้าปาร์ตี้ ${id}</span>`);
+}
+function sharePartyQuest() {
+  if(!party.id) createParty();
+  party.quest=party.quest||{title:"Party Hunt",goal:10,progress:0,reward:500}; partyBroadcast({type:"party_state",party}); renderModal("party");
+}
+function partyProgress(n=1) {
+  if(!party.id||!party.quest) return;
+  party.quest.progress=Math.min(party.quest.goal,party.quest.progress+n); partyBroadcast({type:"party_state",party});
+  if(party.quest.progress>=party.quest.goal) { P.gold+=party.quest.reward; addScore(party.quest.reward); addChat(`<span style="color:#4ade80">👥 Party Quest สำเร็จ +${party.quest.reward}G</span>`); party.quest=null; saveGame(); }
+}
+function renderParty() {
+  const members=(party.members||[]).map(m=>`<div class="party-member"><span>👤 ${m.name}</span><small style="color:#94a3b8">${m.name===party.leader?'Leader':'Member'}</small></div>`).join("");
+  const q=party.quest?`<div class="party-card"><b>📜 ${party.quest.title}</b><div style="color:#cbd5e1;margin:4px 0;">กำจัดศัตรูร่วมกัน ${party.quest.progress}/${party.quest.goal}</div><span style="color:#facc15">รางวัล ${party.quest.reward}G</span></div>`:"<div class='party-card'>ยังไม่มีเควสต์ที่แชร์</div>";
+  return `<h3>👥 Party System <button class="btn" onclick="toggleModal('party')">X</button></h3><div class="party-card"><b>รหัส Party:</b> ${party.id||'ยังไม่มี'}<div class="admin-row" style="margin-top:7px;"><button class="btn purple" onclick="createParty()">สร้างปาร์ตี้</button><input id="party-code" class="mp-input" placeholder="ใส่รหัส PT-..."><button class="btn blue" onclick="joinParty()">เข้าปาร์ตี้</button></div></div>${q}<button class="btn green" style="width:100%;" onclick="sharePartyQuest()">📜 แชร์ Party Quest</button><div style="margin-top:8px;color:#94a3b8;font-size:10px;">สมาชิก (${(party.members||[]).length})</div>${members||'<div class="party-card">สร้างหรือเข้าปาร์ตี้เพื่อเริ่มเล่นร่วมกัน</div>'}`;
+}
+function updatePet(dt) {
+  if(!started||!P.pet||P.pet==="None"||P.inDungeon&&false) return;
+  P.petCooldown=Math.max(0,(P.petCooldown||0)-dt); if(P.petCooldown>0) return;
+  let idx=-1,best=420; monsters.forEach((m,i)=>{if(!m.dead){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<best){best=d;idx=i;}}});
+  if(idx<0) return;
+  const dmg=P.pet.includes("Shadow")?Math.round(P.atk*.32):Math.round(P.atk*.22); P.petCooldown=1.8;
+  const ang=Math.atan2(monsters[idx].y-P.y,monsters[idx].x-P.x); addFloat(monsters[idx].x,monsters[idx].y-70,`🐾 ${dmg}`,"#f0abfc",12); playSfx("magic");
+  if(netMode==="host"||netMode==="solo") applyDamageToMonsterHost(idx,dmg,false,ang,false); else sendNetPacket({type:"hit_monster",room:P.room,monIdx:idx,dmg,crit:false,ang,isUlt:false});
+}
+
 const DAILY_QUESTS = [
   { id:"daily_hunt", title:"Daily Hunt", desc:"กำจัดมอนสเตอร์ 5 ตัว", goal:5, reward:180 },
   { id:"daily_gold", title:"Daily Treasure", desc:"เก็บ Gold 250G", goal:250, reward:220 },
@@ -1461,6 +1534,8 @@ function buildPlayerSnapshot() {
     title: P.title,
     micOn: P.micOn,
     speaking: P.speaking,
+    gems: P.gems||0,
+    partyId: party.id||"",
     slashT: P.slashT > 0 ? 0.25 : 0,
     walkAnim: Number(P.walkAnim.toFixed(2)),
     emote: P.emoteT > 0 ? P.emote : "",
@@ -1515,6 +1590,7 @@ function upsertRemotePlayer(data) {
     rp.title = data.title || "Adventurer";
     rp.micOn = !!data.micOn;
     rp.speaking = !!data.speaking;
+    rp.gems = data.gems || 0;
     if (data.slashT > 0) rp.slashT = 0.25;
     rp.walkAnim = data.walkAnim || 0;
     if (data.emote) { rp.emote = data.emote; rp.emoteT = 2.0; }
@@ -1561,6 +1637,12 @@ function handleNetworkMessage(senderId, msg) {
     }
   } else if (msg.type === "all_players" && netMode === "client") {
     (msg.list || []).forEach(p => upsertRemotePlayer(p));
+  } else if (msg.type === "party_state") {
+    party = msg.party || party;
+    if (netMode === "host") broadcastFromHost(msg, senderId);
+    if (document.getElementById("modal-party").style.display === "block") renderModal("party");
+  } else if (msg.type === "party_join" && netMode === "host") {
+    if (party.id === msg.partyId) { party.members = party.members || []; if (!party.members.some(m=>m.id===msg.id)) party.members.push({name:msg.name,id:msg.id,room:msg.room}); broadcastFromHost({type:"party_state",party}); }
   } else if (msg.type === "skill_vfx") {
     if (msg.room === P.room) {
       triggerSkillVFX(msg.cls, msg.idx, msg.sx, msg.sy, msg.tx, msg.ty, msg.facing);
@@ -1823,7 +1905,7 @@ let currentAccount = "guest";
 let autoSaveT = 0;
 function accountStorageKey() { return `mini_aqw_v10_account_${currentAccount}`; }
 function saveGame() {
-  updateHighScore();
+  updateHighScore(); updateLocalRanking();
   if (!currentAccount || currentAccount === "guest") return;
   try { localStorage.setItem(accountStorageKey(), JSON.stringify({ version: 2, savedAt: Date.now(), player: P })); } catch(e) {}
 }
@@ -2084,6 +2166,7 @@ function enterWorldUI(roleLabel, badgeLabel) {
   if (!hasSave) {
     P.name = document.getElementById("hero-name").value.trim() || P.name;
     P.cls = selClass;
+    P.gold = STARTER_GOLD; P.gems = 0; P.score = 0; P.kills = 0;
     recalc(); P.hp = P.maxHp; P.mp = P.maxMp;
   } else {
     selClass = P.cls;
@@ -2364,7 +2447,8 @@ function grantMonsterReward(kind, mobLvl, mx, my, monster = null) {
   }
 
   P.kills = (P.kills || 0) + 1;
-  dailyProgress(1, "kill");
+  dailyProgress(1, "kill"); partyProgress(1);
+  dailyProgress(1, "boss");
   if (t.boss) dailyProgress(1, "boss");
   checkAchievements();
   P.exp += expVal;
@@ -2447,7 +2531,7 @@ function drawPortrait() {
 }
 
 function toggleModal(which) {
-  ["bag", "shop", "stats", "quest", "daily", "achievement", "admin"].forEach(k => {
+  ["bag", "shop", "stats", "quest", "daily", "achievement", "admin", "party", "ranking"].forEach(k => {
     const el = document.getElementById("modal-" + k);
     if (k !== which) { el.style.display = "none"; return; }
     el.style.display = el.style.display === "block" ? "none" : "block";
@@ -2490,7 +2574,7 @@ function renderModal(k) {
         <div>⚔️ อาวุธ: <b>+${P.wPlus}</b> (+${P.wAtk} ATK)</div>
         <div>🛡️ เกราะ: <b>+${P.aPlus}</b> (+${P.aHp} HP)</div>
         <div>🐎 สัตว์ขี่: <b>${P.mount}</b></div>
-        <div>🐉 สัตว์เลี้ยง: <b>${P.pet}</b></div>
+        <div>🐉 สัตว์เลี้ยง: <b>${P.pet}</b> ${P.pet!=="None"?'<span class="pet-badge">AUTO ATTACK</span>':''}</div>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;">
         <button class="btn active" style="flex:1" onclick="forge('w')">🔨 ตีบวกอาวุธ (${40+P.wPlus*35}G)</button>
@@ -2498,11 +2582,15 @@ function renderModal(k) {
       </div>` + P.inv.map((it, i) => `<div class="shop-item"><div class="shop-item-icon">${itemIcon(it)}</div><div class="shop-item-info">${it.name} <b>x${it.qty||1}</b></div><button class="btn" onclick="useInv(${i})">สวมใส่/ใช้</button></div>`).join("");
   } else if (k === "shop") {
     el.innerHTML = `<h3>🛒 Battleon Market <span style="font-size:11px;color:#facc15;">${P.gold}G</span> <button class="btn" onclick="toggleModal('shop')">X</button></h3>
-      <div class="shop-toolbar"><span>เลือกอุปกรณ์สำหรับฮีโร่ของคุณ</span><b style="color:#67e8f9;font-size:10px;">${SHOP.length} ITEMS</b></div><div class="shop-grid">` + SHOP.map(shopItemMarkup).join("") + `</div>`;
+      <div class="shop-toolbar"><span>เลือกอุปกรณ์สำหรับฮีโร่ของคุณ • Gems: <b style="color:#67e8f9">${P.gems||0}</b></span><b style="color:#67e8f9;font-size:10px;">${SHOP.length} ITEMS</b></div><div class="shop-grid">` + SHOP.map(shopItemMarkup).join("") + `</div><div class="topup-card"><b>💳 เติมไอเทมล่วงหน้า (จำลอง)</b><div style="color:#94a3b8;font-size:10px;margin:4px 0 7px;">ยังไม่ตัดเงินจริง • ใช้ทดสอบระบบเศรษฐกิจในอนาคต</div><div class="topup-grid">${TOPUP_PACKS.map(x=>`<button class="btn blue" onclick="simulateTopup('${x.id}')">${x.title}<br><small>${x.price} บาท • +${x.gems} Gems</small></button>`).join("")}</div></div>`;
   } else if (k === "daily") {
     el.innerHTML = renderDailyModal();
   } else if (k === "achievement") {
     checkAchievements(); el.innerHTML = renderAchievements();
+  } else if (k === "party") {
+    el.innerHTML = renderParty();
+  } else if (k === "ranking") {
+    el.innerHTML = renderRanking();
   } else if (k === "admin") {
     const players=netMode==="host" && adminSession.loggedIn ? Array.from(remotePlayers.entries()).map(([id,rp])=>`<div class="admin-player"><span>👤 <b>${rp.name}</b> <small>Lv.${rp.lvl||1} • ${id.slice(-8)}</small></span><span><button class="btn red" onclick="adminAction('${id}','kick')">เตะ</button> <button class="btn" onclick="adminAction('${id}','ban')">แบน</button></span></div>`).join("") : `<div class="daily-card">ต้องล็อกอิน Admin และเป็น Host ก่อน</div>`;
     el.innerHTML = `<h3>🛡️ Admin Control <button class="btn" onclick="toggleModal('admin')">X</button></h3><div style="color:#fda4af;font-size:11px;margin-bottom:8px;">การจัดการนี้ทำงานในห้อง Host ปัจจุบัน</div>${players||'<div class="daily-card">ไม่มีผู้เล่นอื่นในห้อง</div>'}`;
@@ -2642,6 +2730,7 @@ cv.addEventListener("mousedown", e => {
 
 window.addEventListener("keydown", e => {
   if (gameOver && e.code !== "Enter") return;
+  if (e.ctrlKey && e.shiftKey && e.code === "KeyA") { e.preventDefault(); const box=document.getElementById("admin-login-box"); box.style.display=box.style.display==="block"?"none":"block"; return; }
   if (document.activeElement.tagName === "INPUT") {
     if (e.code === "Escape") document.activeElement.blur();
     return;
@@ -2704,6 +2793,7 @@ function update(dt, elapsed) {
   }
 
   updateRift(dt);
+  updatePet(dt);
   if (feverT > 0) feverT = Math.max(0, feverT - dt);
   const mountBonus = P.mounted ? ((MOUNTS[P.mount] || MOUNTS["Brown Warhorse"]).speedBonus) : 0;
   const feverSpeed = feverT > 0 ? 1.18 : 1;
@@ -2890,7 +2980,7 @@ function update(dt, elapsed) {
   document.getElementById("exp-fill").style.width = `${(P.exp / P.nextExp) * 100}%`;
   document.getElementById("coord-txt").textContent = `X: ${Math.round(P.x)} Y: ${Math.round(P.y)}`;
   document.getElementById("stats-bar").textContent =
-    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • Score ${P.score || 0} • ${P.inDungeon ? "🏰 Trial Dungeon" : "Mount: " + (P.mounted ? P.mount : "Off")}`;
+    `${c.name} Rank ${P.rank} • ATK ${P.atk} (+${P.wPlus}) • Gold ${P.gold}G • Gems ${P.gems||0} • Score ${P.score || 0} • ${P.inDungeon ? "🏰 Trial Dungeon" : "Mount: " + (P.mounted ? P.mount : "Off")}`;
 
   const cdMax = [0.38, 2.4, 4.8, 9.5];
   for (let i = 0; i < 4; i++) document.getElementById("cd-" + i).style.height = `${(P.cds[i] / cdMax[i]) * 100}%`;
