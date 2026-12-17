@@ -364,11 +364,55 @@
   .shop-item-info b { color:#facc15; }
   .voice-nearby { color:#4ade80; font-size:9px; margin-top:3px; }
 
+
+  /* v11 modern command-center UI */
+  :root { --glass:rgba(15,23,42,.78); --line:rgba(148,163,184,.25); --cyan:#67e8f9; --violet:#c4b5fd; }
+  .btn { letter-spacing:.1px; border-color:rgba(148,163,184,.42); background:linear-gradient(135deg,rgba(51,65,85,.94),rgba(15,23,42,.96)); box-shadow:0 5px 14px rgba(2,6,23,.24),inset 0 1px 0 rgba(255,255,255,.1); }
+  .btn:hover { border-color:var(--cyan); box-shadow:0 7px 18px rgba(14,165,233,.18),inset 0 1px 0 rgba(255,255,255,.12); }
+  .rpg-panel { border-color:rgba(125,211,252,.28); background:linear-gradient(145deg,rgba(15,23,42,.9),rgba(8,15,30,.82)); box-shadow:0 16px 36px rgba(2,6,23,.32),inset 0 1px 0 rgba(255,255,255,.08); }
+  .modal { border-color:rgba(125,211,252,.38); background:linear-gradient(145deg,rgba(15,23,42,.97),rgba(8,15,30,.97)); box-shadow:0 20px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.1); }
+  .modal h3 { color:#a5f3fc; text-shadow:0 0 12px rgba(34,211,238,.2); }
+  .item-row,.shop-item { border-bottom-color:rgba(71,85,105,.28); transition:.15s; }
+  .item-row:hover,.shop-item:hover { background:rgba(56,189,248,.06); border-radius:8px; }
+  .admin-box { max-width:720px; width:100%; padding:12px 14px; border:1px solid rgba(248,113,113,.42); border-radius:14px; background:linear-gradient(145deg,rgba(69,10,10,.42),rgba(15,23,42,.86)); box-shadow:0 10px 28px rgba(127,29,29,.12); }
+  .admin-title { color:#fecaca; font-weight:700; font-size:12px; margin-bottom:7px; }
+  .admin-row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  .admin-row .mp-input { flex:1 1 130px; min-width:0; }
+  .admin-badge { display:inline-flex; padding:3px 8px; border:1px solid rgba(248,113,113,.48); border-radius:999px; color:#fecaca; font-size:10px; background:rgba(127,29,29,.2); }
+  .admin-player { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; margin:5px 0; border:1px solid var(--line); border-radius:9px; background:rgba(2,6,23,.28); }
+  .daily-card,.achievement-card { padding:10px; margin:6px 0; border:1px solid rgba(125,211,252,.2); border-radius:10px; background:linear-gradient(135deg,rgba(14,116,144,.1),rgba(49,46,129,.1)); }
+  .daily-card.done,.achievement-card.done { border-color:rgba(74,222,128,.42); background:rgba(20,83,45,.18); }
+  .hub-badge { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; pointer-events:none; padding:6px 12px; border:1px solid rgba(103,232,249,.38); border-radius:999px; background:rgba(8,47,73,.58); color:#cffafe; font-size:10px; font-weight:700; letter-spacing:.4px; box-shadow:0 0 22px rgba(34,211,238,.12); }
+  @media (max-width:700px) { .admin-row { flex-direction:column; align-items:stretch; } .admin-row .btn,.admin-row .mp-input { width:100%; } .hub-badge { font-size:8px; } }
+
+
+  /* Modern shop / equipment market */
+  #modal-shop { width:min(620px,calc(100% - 16px)); }
+  #modal-shop h3 { position:sticky; top:-12px; z-index:2; margin:-12px -12px 10px; padding:12px; background:linear-gradient(180deg,rgba(15,23,42,.99),rgba(15,23,42,.9)); backdrop-filter:blur(12px); }
+  .shop-toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:0 0 10px; padding:8px; border:1px solid rgba(125,211,252,.16); border-radius:12px; background:rgba(2,6,23,.3); }
+  .shop-toolbar span { color:#94a3b8; font-size:10px; margin-right:auto; }
+  .shop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .shop-card { position:relative; display:flex; flex-direction:column; gap:8px; min-width:0; padding:10px; border:1px solid rgba(148,163,184,.22); border-radius:14px; background:linear-gradient(145deg,rgba(30,41,59,.78),rgba(15,23,42,.72)); box-shadow:0 7px 16px rgba(2,6,23,.2),inset 0 1px 0 rgba(255,255,255,.06); transition:transform .16s,border-color .16s,box-shadow .16s; }
+  .shop-card:hover { transform:translateY(-2px); border-color:rgba(103,232,249,.65); box-shadow:0 12px 24px rgba(2,132,199,.16),inset 0 1px 0 rgba(255,255,255,.1); }
+  .shop-card-top { display:flex; align-items:center; gap:9px; min-width:0; }
+  .shop-card .shop-item-icon { width:54px; height:54px; flex-basis:54px; font-size:30px; border-radius:13px; }
+  .shop-card-name { min-width:0; font-size:11px; font-weight:700; line-height:1.3; color:#f8fafc; }
+  .shop-card-name small { display:block; margin-top:3px; color:#94a3b8; font-size:9px; font-weight:400; }
+  .shop-rarity { position:absolute; top:8px; right:9px; font-size:8px; font-weight:700; letter-spacing:.4px; color:#bae6fd; }
+  .shop-card .btn { width:100%; min-height:34px; }
+  .shop-card.weapon { border-color:rgba(251,146,60,.28); }
+  .shop-card.armor { border-color:rgba(167,139,250,.32); }
+  .shop-card.mount { border-color:rgba(74,222,128,.25); }
+  .shop-card.pet { border-color:rgba(244,114,182,.28); }
+  .shop-card.consumable { border-color:rgba(56,189,248,.25); }
+  @media (max-width:560px) { .shop-grid { grid-template-columns:1fr; } #modal-shop { width:calc(100% - 16px); } .shop-card { padding:9px; } }
+
 </style>
 </head>
 <body>
 <div id="game-wrap">
   <canvas id="cv"></canvas>
+  <div class="hub-badge" id="hub-badge" style="display:none;">✦ SAFE SPAWN / BATTLEON HUB ✦</div>
   <div id="remote-audio-pool" style="display:none;"></div>
 
   <!-- Lobby -->
@@ -389,6 +433,18 @@
         <button class="btn green" onclick="continueGuestGame()">ทดลองเล่น Guest</button>
       </div>
       <div id="auth-status">สมัครสมาชิกเพื่อแยกโปรไฟล์และเซฟอัตโนมัติ หรือกด Guest เพื่อเล่นโดยไม่สมัคร</div>
+    </div>
+
+
+    <div class="admin-box" id="admin-login-box">
+      <div class="admin-title">🛡️ Admin Control • แยกจากบัญชีผู้เล่น</div>
+      <div class="admin-row">
+        <input id="admin-user" class="mp-input" maxlength="18" placeholder="Admin username">
+        <input id="admin-pass" class="mp-input" maxlength="32" type="password" placeholder="Admin password">
+        <button class="btn red" onclick="loginAdmin()">เข้าสู่ระบบแอดมิน</button>
+        <button class="btn" onclick="logoutAdmin()">ออกจากระบบ</button>
+      </div>
+      <div id="admin-status" style="min-height:16px;margin-top:6px;color:#fda4af;font-size:10px;">เฉพาะ Host ที่ล็อกอินแอดมินเท่านั้นจึงจัดการผู้เล่นในห้องได้</div>
     </div>
 
     <div class="mp-box">
@@ -431,6 +487,9 @@
     <button class="btn" id="pvp-btn" onclick="togglePvp()">⚔️ PVP: ปิด [P]</button>
     <button class="btn" onclick="toggleModal('bag')">🎒 Bag [B]</button>
     <button class="btn" onclick="toggleModal('shop')">🛒 Shop [V]</button>
+    <button class="btn blue" onclick="toggleModal('daily')">🎁 Daily</button>
+    <button class="btn purple" onclick="toggleModal('achievement')">🏆 Achieve</button>
+    <button class="btn red" id="admin-hud-btn" style="display:none;" onclick="toggleModal('admin')">🛡️ Admin</button>
     <button class="btn" onclick="toggleModal('stats')">📊 Stats [C]</button>
     <button class="btn" onclick="toggleModal('quest')">📜 Quests [N]</button>
     <button class="btn purple" onclick="toggleModal('event')">✦ Rift [E]</button>
@@ -511,6 +570,9 @@
   <div class="modal rpg-panel" id="modal-stats"></div>
   <div class="modal rpg-panel" id="modal-quest"></div>
   <div class="modal rpg-panel" id="modal-event"></div>
+  <div class="modal rpg-panel" id="modal-daily"></div>
+  <div class="modal rpg-panel" id="modal-achievement"></div>
+  <div class="modal rpg-panel" id="modal-admin"></div>
 </div>
 
   <!-- Game Over + High Score overlay -->
@@ -533,6 +595,17 @@
 // ============================================================================
 const WORLD_W = 5400;
 const WORLD_H = 3600;
+// Spawn from the supplied 24x15 tilemap: C is column 10, row 6.
+// Scaled into the 5400x3600 game world so the crystal fountain stays centered in the hub.
+const SPAWN_TILEMAP = { cols: 24, rows: 15, tileX: 10, tileY: 6 };
+const SAFE_SPAWN = {
+  x: Math.round(((SPAWN_TILEMAP.tileX + 0.5) / SPAWN_TILEMAP.cols) * WORLD_W),
+  y: Math.round(((SPAWN_TILEMAP.tileY + 0.5) / SPAWN_TILEMAP.rows) * WORLD_H),
+  radius: 250
+};
+function isSafeSpawnArea(x, y, padding = 0) {
+  return Math.hypot(x - SAFE_SPAWN.x, y - SAFE_SPAWN.y) < SAFE_SPAWN.radius + padding;
+}
 const HALF_W = WORLD_W / 2;
 const HALF_H = WORLD_H / 2;
 
@@ -1078,8 +1151,100 @@ let P = {
   ],
   cds: [0, 0, 0, 0], dashCd: 0, invulnT: 0,
   emote: "", emoteT: 0, slashT: 0, skillIdx: 0, hurtT: 0, walkAnim: 0,
-  micOn: false, speaking: false, score: 0
+  micOn: false, speaking: false, score: 0,
+  kills: 0, achievements: [], dailyQuest: null, dailyQuestDate: "", dailyQuestProgress: 0,
+  dailyRewardDate: "", loginBonusDate: "", loginStreak: 0
 };
+
+
+const ADMIN_CONFIG = { username: "admin", password: "admin123" };
+let adminSession = { loggedIn: false, username: "" };
+const DAILY_QUESTS = [
+  { id:"daily_hunt", title:"Daily Hunt", desc:"กำจัดมอนสเตอร์ 5 ตัว", goal:5, reward:180 },
+  { id:"daily_gold", title:"Daily Treasure", desc:"เก็บ Gold 250G", goal:250, reward:220 },
+  { id:"daily_boss", title:"Daily Boss", desc:"ปราบบอส 1 ตัว", goal:1, reward:320 }
+];
+const ACHIEVEMENTS = [
+  { id:"first_blood", title:"First Blood", desc:"กำจัดมอนสเตอร์ตัวแรก", goal:1, key:"kills", reward:80 },
+  { id:"slayer", title:"Monster Slayer", desc:"กำจัดมอนสเตอร์ 25 ตัว", goal:25, key:"kills", reward:300 },
+  { id:"rich", title:"Treasure Hunter", desc:"มี Gold 1,000G", goal:1000, key:"gold", reward:400 },
+  { id:"veteran", title:"Veteran Hero", desc:"ถึง Level 5", goal:5, key:"lvl", reward:500 }
+];
+function dateKey() { return new Date().toISOString().slice(0,10); }
+function loginAdmin() {
+  const u=(document.getElementById("admin-user").value||"").trim();
+  const pw=document.getElementById("admin-pass").value||"";
+  if (u===ADMIN_CONFIG.username && pw===ADMIN_CONFIG.password) {
+    adminSession={loggedIn:true,username:u};
+    document.getElementById("admin-status").textContent="✅ Admin mode พร้อมใช้งาน • ใช้ได้เมื่อเป็น Host";
+    document.getElementById("admin-status").style.color="#86efac";
+    document.getElementById("admin-hud-btn").style.display="inline-block";
+    addChat && started && addChat("<span style='color:#fda4af'>[Admin] เปิดโหมดผู้ดูแลแล้ว</span>");
+  } else {
+    document.getElementById("admin-status").textContent="❌ ข้อมูล Admin ไม่ถูกต้อง";
+  }
+}
+function logoutAdmin() {
+  adminSession={loggedIn:false,username:""};
+  const b=document.getElementById("admin-hud-btn"); if(b) b.style.display="none";
+  const st=document.getElementById("admin-status"); if(st) { st.textContent="ออกจากระบบแอดมินแล้ว"; st.style.color="#fda4af"; }
+}
+function ensureDailyData() {
+  const today=dateKey();
+  if (P.dailyQuestDate!==today) {
+    const q=DAILY_QUESTS[Math.floor(Math.random()*DAILY_QUESTS.length)];
+    P.dailyQuest={...q}; P.dailyQuestDate=today; P.dailyQuestProgress=0;
+  }
+}
+function dailyProgress(n=1, type="kill") {
+  ensureDailyData();
+  const q=P.dailyQuest;
+  if (!q) return;
+  const matches = (q.id === "daily_hunt" && type === "kill") || (q.id === "daily_gold" && type === "gold") || (q.id === "daily_boss" && type === "boss");
+  if (!matches) return;
+  P.dailyQuestProgress=Math.min(q.goal, P.dailyQuestProgress+n);
+}
+function claimDailyReward() {
+  ensureDailyData(); const q=P.dailyQuest;
+  if (!q || P.dailyQuestProgress<q.goal || P.dailyRewardDate===dateKey()) return;
+  P.dailyRewardDate=dateKey(); P.gold+=q.reward; addScore(q.reward);
+  addChat(`<span style="color:#4ade80">🎁 Daily Quest สำเร็จ +${q.reward}G</span>`); playSfx("levelup"); saveGame(); renderModal("daily");
+}
+function claimLoginBonus() {
+  const today=dateKey();
+  if (P.loginBonusDate===today) return;
+  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  P.loginStreak=P.loginBonusDate===yesterday?(P.loginStreak||0)+1:1;
+  P.loginBonusDate=today;
+  const reward=100+Math.min(P.loginStreak,7)*35; P.gold+=reward; addScore(reward);
+  addChat(`<span style="color:#facc15">⭐ Login Bonus วันที่ ${P.loginStreak} +${reward}G</span>`); playSfx("coin"); saveGame(); renderModal("daily");
+}
+function achievementValue(a) { return a.key==="gold"?P.gold:a.key==="lvl"?P.lvl:(P[a.key]||0); }
+function claimAchievement(id) {
+  const a=ACHIEVEMENTS.find(x=>x.id===id); if(!a) return;
+  if ((P.achievements||[]).includes(id) || achievementValue(a)<a.goal) return;
+  P.achievements.push(id); P.gold+=a.reward; addScore(a.reward); playSfx("levelup"); saveGame(); renderModal("achievement");
+}
+function checkAchievements() { ACHIEVEMENTS.forEach(a=>{ if((P.achievements||[]).includes(a.id)) return; if(achievementValue(a)>=a.goal) addFloat(P.x,P.y-110,"ACHIEVEMENT!","#facc15",13); }); }
+function renderDailyModal() {
+  ensureDailyData(); const q=P.dailyQuest, done=P.dailyRewardDate===dateKey();
+  return `<h3>🎁 Daily Center <button class="btn" onclick="toggleModal('daily')">X</button></h3>
+    <div class="daily-card ${P.dailyQuestProgress>=q.goal?'done':''}"><b>📜 ${q.title}</b><div style="color:#cbd5e1;margin:4px 0;">${q.desc}</div><div style="color:#facc15;">${P.dailyQuestProgress}/${q.goal} • รางวัล ${q.reward}G</div><button class="btn green" style="margin-top:7px;width:100%;" onclick="claimDailyReward()">${done?'รับรางวัลแล้ว':P.dailyQuestProgress>=q.goal?'รับรางวัล Daily':'ยังทำไม่ครบ'}</button></div>
+    <div class="daily-card"><b>⭐ Login Bonus</b><div style="color:#cbd5e1;margin:4px 0;">Streak: ${P.loginStreak||0} วัน • รับวันนี้ +${100+Math.min((P.loginStreak||0)+1,7)*35}G</div><button class="btn purple" style="width:100%;" onclick="claimLoginBonus()">${P.loginBonusDate===dateKey()?'รับแล้ววันนี้':'รับ Login Bonus'}</button></div>`;
+}
+function renderAchievements() { return `<h3>🏆 Achievements <button class="btn" onclick="toggleModal('achievement')">X</button></h3>`+ACHIEVEMENTS.map(a=>{const done=(P.achievements||[]).includes(a.id), val=Math.min(a.goal,achievementValue(a));return `<div class="achievement-card ${done?'done':''}"><b>${done?'✅':'🏅'} ${a.title}</b><div style="color:#cbd5e1;font-size:11px;margin:3px 0;">${a.desc} • ${val}/${a.goal}</div><button class="btn ${done?'':'green'}" onclick="claimAchievement('${a.id}')">${done?'ได้รับแล้ว':val>=a.goal?'รับรางวัล +'+a.reward+'G':'ยังไม่สำเร็จ'}</button></div>`}).join(""); }
+function adminAction(peerId, action) {
+  if (!adminSession.loggedIn || netMode!=="host" || !clientConns.has(peerId)) return;
+  const conn=clientConns.get(peerId); if(action==="ban") { let list=[]; try{list=JSON.parse(localStorage.getItem("mini_aqw_admin_bans")||"[]")}catch(e){} if(!list.includes(peerId)) list.push(peerId); localStorage.setItem("mini_aqw_admin_bans",JSON.stringify(list)); }
+  try{conn.send({type:action==="ban"?"admin_ban":"admin_kick",reason:action==="ban"?"คุณถูกแบนโดย Admin":"คุณถูกเตะออกโดย Admin"});conn.close();}catch(e){}
+  clientConns.delete(peerId); remotePlayers.delete(peerId); updateOnlineCounter(); renderModal("admin");
+}
+function forceLeaveRoom(reason) {
+  started=false; gameOver=false; if(peer){try{peer.destroy()}catch(e){}}; peer=null; hostConn=null; clientConns.clear(); remotePlayers.clear();
+  document.getElementById("gameover-screen").style.display="none"; document.getElementById("lobby").style.display="flex";
+  ["hud-portrait","hud-top","hud-right","hud-bottom","round-orbs","joy-zone"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"});
+  document.getElementById("mp-status-lobby").textContent="⚠️ "+reason;
+}
 
 // PeerJS Smooth Online Multiplayer + PVP + WebRTC Voice State
 const PEER_PREFIX = "MINIAQW10-";
@@ -1386,6 +1551,7 @@ function sendNetPacket(packet) {
 
 function handleNetworkMessage(senderId, msg) {
   if (!msg || typeof msg !== "object") return;
+  if (msg.type === "admin_kick" || msg.type === "admin_ban") { forceLeaveRoom(msg.reason || "คุณถูกนำออกจากห้อง"); return; }
 
   if (msg.type === "player_state") {
     msg.data.id = senderId;
@@ -1468,6 +1634,8 @@ function handleNetworkMessage(senderId, msg) {
 
 function setupHostConnection(conn) {
   conn.on("open", () => {
+    let banned=[]; try{banned=JSON.parse(localStorage.getItem("mini_aqw_admin_bans")||"[]")}catch(e){}
+    if (banned.includes(conn.peer)) { try{conn.send({type:"admin_ban",reason:"คุณถูกแบนจากห้องนี้"});conn.close();}catch(e){} return; }
     clientConns.set(conn.peer, conn);
     const list = [buildPlayerSnapshot(), ...Array.from(remotePlayers.values())];
     conn.send({ type: "all_players", list });
@@ -1633,7 +1801,7 @@ function showGameOver() {
 }
 function restartAfterGameOver() {
   gameOver = false; started = true; P.hp = P.maxHp; P.mp = P.maxMp; P.score = 0;
-  comboCount = 0; comboTimer = 0; P.x = 1350; P.y = 900;
+  comboCount = 0; comboTimer = 0; P.x = SAFE_SPAWN.x; P.y = SAFE_SPAWN.y;
   document.getElementById("gameover-screen").style.display = "none";
   document.getElementById("gameover-screen").setAttribute("aria-hidden", "true");
   spawnRoom("center"); playSfx("start"); saveGame();
@@ -1717,9 +1885,8 @@ function spawnRoom(entrySide = "center") {
   const r = ROOMS[P.room];
   generateMapLayout(P.room);
 
-  if (entrySide === "left") { P.x = 240; P.y = 900; }
-  else if (entrySide === "right") { P.x = WORLD_W - 240; P.y = 900; }
-  else { P.x = 1350; P.y = 900; }
+  // Always spawn in the central safe hub, away from monster spawn rectangles.
+  P.x = SAFE_SPAWN.x; P.y = SAFE_SPAWN.y;
 
   cam.x = P.x; cam.y = P.y;
   moveTarget = null; lootDrops = []; vfxList = []; particles = [];
@@ -1740,8 +1907,9 @@ function spawnRoom(entrySide = "center") {
     for (let i = 0; i < 8; i++) {
       const kind = zc.regularKinds[i % zc.regularKinds.length];
       const t = MOB_TYPES[kind];
-      const mx = zc.minX + ((i * 317 + zIdx * 193) % (zc.maxX - zc.minX));
-      const my = zc.minY + ((i * 241 + zIdx * 157) % (zc.maxY - zc.minY));
+      let mx = zc.minX + ((i * 317 + zIdx * 193) % (zc.maxX - zc.minX));
+      let my = zc.minY + ((i * 241 + zIdx * 157) % (zc.maxY - zc.minY));
+      if (isSafeSpawnArea(mx, my, 160)) { mx = zc.minX + 260 + (i * 173) % Math.max(280, zc.maxX - zc.minX - 520); my = zc.minY + 260; }
       const mobLvl = zc.baseLvl + (i % (zc.lvlSpan + 1)) + r.lvlBonus;
       const scaleMult = 1 + (mobLvl - 1) * 0.14;
       const maxHp = Math.round(t.baseHp * scaleMult);
@@ -1755,13 +1923,15 @@ function spawnRoom(entrySide = "center") {
     }
 
     const bt = MOB_TYPES[zc.bossKind];
+    const bossX = isSafeSpawnArea(zc.bossX, zc.bossY, 220) ? zc.minX + 520 : zc.bossX;
+    const bossY = isSafeSpawnArea(zc.bossX, zc.bossY, 220) ? zc.minY + 520 : zc.bossY;
     const bossLvl = zc.baseLvl + zc.lvlSpan + 2 + r.lvlBonus;
     const bScale = 1 + (bossLvl - 1) * 0.13;
     const bMaxHp = Math.round(bt.baseHp * bScale);
     const bAtk = Math.round(bt.baseAtk * (1 + (bossLvl - 1) * 0.10));
 
     monsters.push({
-      kind: zc.bossKind, lvl: bossLvl, atk: bAtk, x: zc.bossX, y: zc.bossY, homeX: zc.bossX, homeY: zc.bossY,
+      kind: zc.bossKind, lvl: bossLvl, atk: bAtk, x: bossX, y: bossY, homeX: bossX, homeY: bossY,
       hp: bMaxHp, maxHp: bMaxHp, dead: false, resp: 0,
       atkCd: 1.5, hurtT: 0, phase: zIdx * 1.7, facing: -1, elite: false
     });
@@ -1926,6 +2096,7 @@ function enterWorldUI(roleLabel, badgeLabel) {
   document.getElementById("hud-bottom").style.display = "block";
   document.getElementById("round-orbs").style.display = "flex";
   document.getElementById("joy-zone").style.display = "block";
+  document.getElementById("hub-badge").style.display = "block";
   document.getElementById("net-role-lbl").textContent = roleLabel;
   document.getElementById("room-code-hud").textContent = badgeLabel;
   if (P.mounted) {
@@ -1933,7 +2104,10 @@ function enterWorldUI(roleLabel, badgeLabel) {
     mb.textContent = "🐎 ลงจากสัตว์ [G]";
     mb.classList.add("green");
   }
+  ensureDailyData();
+  claimLoginBonus();
   updateSkillLabels();
+  document.getElementById("admin-hud-btn").style.display = adminSession.loggedIn ? "inline-block" : "none";
   spawnRoom("center");
   started = true;
   playSfx("start");
@@ -2189,6 +2363,10 @@ function grantMonsterReward(kind, mobLvl, mx, my, monster = null) {
     lootDrops.push({ type: "pot", val: 1, x: mx + 18, y: my + 4, bob: 1.5 });
   }
 
+  P.kills = (P.kills || 0) + 1;
+  dailyProgress(1, "kill");
+  if (t.boss) dailyProgress(1, "boss");
+  checkAchievements();
   P.exp += expVal;
   P.cp += expVal;
   addFloat(P.x, P.y - 88, `+${expVal} EXP`, "#4ade80", 14);
@@ -2269,7 +2447,7 @@ function drawPortrait() {
 }
 
 function toggleModal(which) {
-  ["bag", "shop", "stats", "quest"].forEach(k => {
+  ["bag", "shop", "stats", "quest", "daily", "achievement", "admin"].forEach(k => {
     const el = document.getElementById("modal-" + k);
     if (k !== which) { el.style.display = "none"; return; }
     el.style.display = el.style.display === "block" ? "none" : "block";
@@ -2286,8 +2464,16 @@ function itemIcon(it) {
   if (it && it.type === "pet") return "🐾";
   return "✦";
 }
+function itemCategory(it) {
+  return it.type === "weapon" ? "อาวุธ" : it.type === "armor" ? "ชุดเกราะ" : it.type === "mount" ? "พาหนะ" : it.type === "pet" ? "สัตว์เลี้ยง" : "ไอเทม";
+}
+function itemRarity(it) {
+  if (it.type === "weapon" || it.type === "armor") return it.tier >= 3 ? "LEGENDARY" : it.tier === 2 ? "EPIC" : "RARE";
+  if (it.type === "pet" || it.type === "mount") return "SPECIAL";
+  return "COMMON";
+}
 function shopItemMarkup(it, i) {
-  return `<div class="shop-item"><div class="shop-item-icon" role="img" aria-label="${it.name}">${itemIcon(it)}</div><div class="shop-item-info"><div>${it.name}</div><div><b>${it.price}G</b> <span style="color:#94a3b8;font-size:10px;">${it.type === "weapon" ? "อาวุธ" : it.type === "armor" ? "ชุดเกราะ" : it.type === "mount" ? "พาหนะ" : it.type === "pet" ? "สัตว์เลี้ยง" : "ไอเทม"}</span></div></div><button class="btn green" onclick="buyShop(${i})">ซื้อ</button></div>`;
+  return `<div class="shop-card ${it.type}"><span class="shop-rarity">${itemRarity(it)}</span><div class="shop-card-top"><div class="shop-item-icon" role="img" aria-label="${it.name}">${itemIcon(it)}</div><div class="shop-card-name">${it.name}<small>${itemCategory(it)}${it.atk ? ` • +${it.atk} ATK` : ""}${it.hp ? ` • +${it.hp} HP` : ""}</small></div></div><div style="display:flex;justify-content:space-between;align-items:center;color:#facc15;font-weight:700;font-size:12px;"><span>💰 ${it.price}G</span><span style="color:#64748b;font-size:9px;">Tier ${it.tier || "—"}</span></div><button class="btn green" onclick="buyShop(${i})">ซื้อไอเทม</button></div>`;
 }
 
 function renderModal(k) {
@@ -2311,8 +2497,15 @@ function renderModal(k) {
         <button class="btn active" style="flex:1" onclick="forge('a')">🔨 ตีบวกเกราะ (${40+P.aPlus*35}G)</button>
       </div>` + P.inv.map((it, i) => `<div class="shop-item"><div class="shop-item-icon">${itemIcon(it)}</div><div class="shop-item-info">${it.name} <b>x${it.qty||1}</b></div><button class="btn" onclick="useInv(${i})">สวมใส่/ใช้</button></div>`).join("");
   } else if (k === "shop") {
-    el.innerHTML = `<h3>🛒 Battleon Shop (ทอง: <span style="color:#facc15">${P.gold}G</span>) <button class="btn" onclick="toggleModal('shop')">X</button></h3>
-      <div class="voice-nearby">🛍️ อาวุธ ชุดเกราะ ยา พาหนะ และสัตว์เลี้ยง • แตะซื้อเพื่อเก็บเข้ากระเป๋า</div>` + SHOP.map(shopItemMarkup).join("");
+    el.innerHTML = `<h3>🛒 Battleon Market <span style="font-size:11px;color:#facc15;">${P.gold}G</span> <button class="btn" onclick="toggleModal('shop')">X</button></h3>
+      <div class="shop-toolbar"><span>เลือกอุปกรณ์สำหรับฮีโร่ของคุณ</span><b style="color:#67e8f9;font-size:10px;">${SHOP.length} ITEMS</b></div><div class="shop-grid">` + SHOP.map(shopItemMarkup).join("") + `</div>`;
+  } else if (k === "daily") {
+    el.innerHTML = renderDailyModal();
+  } else if (k === "achievement") {
+    checkAchievements(); el.innerHTML = renderAchievements();
+  } else if (k === "admin") {
+    const players=netMode==="host" && adminSession.loggedIn ? Array.from(remotePlayers.entries()).map(([id,rp])=>`<div class="admin-player"><span>👤 <b>${rp.name}</b> <small>Lv.${rp.lvl||1} • ${id.slice(-8)}</small></span><span><button class="btn red" onclick="adminAction('${id}','kick')">เตะ</button> <button class="btn" onclick="adminAction('${id}','ban')">แบน</button></span></div>`).join("") : `<div class="daily-card">ต้องล็อกอิน Admin และเป็น Host ก่อน</div>`;
+    el.innerHTML = `<h3>🛡️ Admin Control <button class="btn" onclick="toggleModal('admin')">X</button></h3><div style="color:#fda4af;font-size:11px;margin-bottom:8px;">การจัดการนี้ทำงานในห้อง Host ปัจจุบัน</div>${players||'<div class="daily-card">ไม่มีผู้เล่นอื่นในห้อง</div>'}`;
   } else if (k === "stats") {
     el.innerHTML = `<h3>📊 Stats & Titles (แต้ม: <span style="color:#4ade80">${P.statPts}</span>) <button class="btn" onclick="toggleModal('stats')">X</button></h3>
       <div style="margin-bottom:8px;">STR:${P.stats.str} | INT:${P.stats.int} | AGI:${P.stats.agi} | VIT:${P.stats.vit}</div>
@@ -2670,7 +2863,7 @@ function update(dt, elapsed) {
     const d = Math.hypot(P.x - l.x, P.y - l.y);
     if (d < 175) { l.x += ((P.x - l.x) / d) * 350 * dt; l.y += ((P.y - l.y) / d) * 350 * dt; }
     if (d < 36) {
-      if (l.type === "gold") { P.gold += l.val; addFloat(P.x, P.y - 78, `+${l.val}G`, "#facc15", 14); }
+      if (l.type === "gold") { P.gold += l.val; dailyProgress(l.val, "gold"); checkAchievements(); addFloat(P.x, P.y - 78, `+${l.val}G`, "#facc15", 14); }
       else {
         const ex = P.inv.find(x => x.id === "pot");
         if (ex) ex.qty++; else P.inv.push({ id: "pot", name: "Health Potion (+130 HP)", type: "consumable", heal: 130, mp: 0, qty: 1 });
@@ -3117,6 +3310,21 @@ function draw(elapsed) {
   ctx.fillRect(1280, 160, 145, WORLD_H - 320);
   ctx.fillRect(3980, 160, 145, WORLD_H - 320);
   ctx.beginPath(); ctx.ellipse(1352, 900, 310, 220, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Spawn plaza translated from the supplied tilemap: # stone tiles + C crystal fountain.
+  const plazaW = 7 * 64, plazaH = 5 * 64;
+  ctx.fillStyle = "#9aa0a6";
+  ctx.fillRect(SAFE_SPAWN.x - plazaW / 2, SAFE_SPAWN.y - plazaH / 2, plazaW, plazaH);
+  ctx.strokeStyle = "#70757a"; ctx.lineWidth = 4;
+  for (let px0 = SAFE_SPAWN.x - plazaW / 2; px0 <= SAFE_SPAWN.x + plazaW / 2; px0 += 64) { ctx.beginPath(); ctx.moveTo(px0, SAFE_SPAWN.y - plazaH / 2); ctx.lineTo(px0, SAFE_SPAWN.y + plazaH / 2); ctx.stroke(); }
+  for (let py0 = SAFE_SPAWN.y - plazaH / 2; py0 <= SAFE_SPAWN.y + plazaH / 2; py0 += 64) { ctx.beginPath(); ctx.moveTo(SAFE_SPAWN.x - plazaW / 2, py0); ctx.lineTo(SAFE_SPAWN.x + plazaW / 2, py0); ctx.stroke(); }
+  const spawnPulse = Math.sin(elapsed * 4) * 5;
+  ctx.fillStyle = "rgba(56,182,255,.28)"; ctx.beginPath(); ctx.arc(SAFE_SPAWN.x, SAFE_SPAWN.y, 82 + spawnPulse, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#38b6ff"; ctx.beginPath(); ctx.arc(SAFE_SPAWN.x, SAFE_SPAWN.y, 58, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e0f7ff"; ctx.fillRect(SAFE_SPAWN.x - 16, SAFE_SPAWN.y - 48, 32, 96);
+  ctx.fillStyle = "#00e5ff"; ctx.fillRect(SAFE_SPAWN.x - 8, SAFE_SPAWN.y - 42, 16, 84);
+  ctx.fillStyle = "#cffafe"; ctx.font = "bold 18px 'Kanit', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("SAFE SPAWN", SAFE_SPAWN.x, SAFE_SPAWN.y + plazaH / 2 + 30);
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
   ctx.fillRect(HALF_W - 4, 80, 8, WORLD_H - 160);
